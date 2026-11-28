@@ -70,13 +70,13 @@ st.markdown(
   --n3-font-ui:"Familjen Grotesk","Segoe UI",Arial,sans-serif;
   --n3-bg:#000000; --n3-surface:#0E1013; --n3-control:#17181B;
   --n3-elevated:#202124; --n3-surface-alt:#282A2D;
-  --n3-line:#383A3E; --n3-outline:#55585D;
+  --n3-line:#383A3E; --n3-outline:#55585D; --n3-control-outline:#65686D;
   --n3-text:#F5F5F5; --n3-secondary:#D8D8D8; --n3-muted:#B7B7B7;
   --n3-positive:#5FE29A; --n3-negative:#FF6464;
   --n3-field-height:42px; --n3-field-radius:4px;
   --n3-client-action-height:48px;
   --n3-field-fill:#0E1013; --n3-field-action-fill:#0E1013;
-  --n3-field-text-size:14px; --n3-field-text-line:20px;
+  --n3-field-text-size:14px; --n3-field-text-line:18px;
   /* Ajuste óptico uniforme; o controle selecionável usa seu input real. */
   --n3-field-text-shift:-1px;
   --n3-page-pad:12px; --n3-panel-pad:12px;
@@ -241,7 +241,7 @@ html, body, #root {height:100%;overflow:hidden!important;background:var(--n3-bg)
   height:var(--n3-field-height)!important;min-height:var(--n3-field-height)!important;
   max-height:var(--n3-field-height)!important;
   display:flex!important;align-items:center!important;overflow:hidden!important;
-  background:var(--n3-field-fill)!important;border:1px solid var(--n3-outline)!important;
+  background:var(--n3-field-fill)!important;border:1px solid var(--n3-control-outline)!important;
   border-radius:var(--n3-field-radius)!important;
   outline:none!important;box-shadow:none!important;
 }
@@ -263,7 +263,7 @@ html, body, #root {height:100%;overflow:hidden!important;background:var(--n3-bg)
   padding:0 10px!important;border:0!important;border-radius:0!important;
   box-shadow:none!important;outline:0!important;background:transparent!important;
   color:var(--n3-text)!important;font-family:var(--n3-font-ui)!important;
-  font-size:var(--n3-field-text-size)!important;line-height:var(--n3-field-text-line)!important;
+  font-size:var(--n3-field-text-size)!important;line-height:var(--n3-field-text-line)!important;font-weight:400!important;
   transform:translateY(var(--n3-field-text-shift))!important;
 }
 .st-key-dashboard-client [data-testid="stNumberInput"] input {
@@ -272,7 +272,7 @@ html, body, #root {height:100%;overflow:hidden!important;background:var(--n3-bg)
   padding:0 10px!important;background:transparent!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;
   color:var(--n3-text)!important;font-family:var(--n3-font-ui)!important;
-  font-size:var(--n3-field-text-size)!important;line-height:var(--n3-field-text-line)!important;
+  font-size:var(--n3-field-text-size)!important;line-height:var(--n3-field-text-line)!important;font-weight:400!important;
   transform:translateY(var(--n3-field-text-shift))!important;
 }
 .st-key-dashboard-client [data-n3-invalid="true"] [data-testid="stWidgetLabel"] p,

@@ -33,7 +33,7 @@ _COMPONENT_CSS = """
 .n3-tenure-field {box-sizing:border-box;display:flex;align-items:stretch;
   position:relative;isolation:isolate;
   width:100%;height:var(--n3-field-height,42px);min-width:0;overflow:hidden;
-  background:var(--n3-field-fill,#0e1013);border:1px solid var(--n3-outline,#55585d);
+  background:var(--n3-field-fill,#0e1013);border:1px solid var(--n3-control-outline,#65686d);
   border-radius:var(--n3-field-radius,4px);}
 /* Foco utiliza exatamente a borda de 1 px já existente na caixa.
    A cor é a mesma do perfil ativo; nenhum anel ou camada sobreposta. */
@@ -49,13 +49,13 @@ _COMPONENT_CSS = """
   width:calc(var(--n3-tenure-digit-count,1)*1ch);
   height:100%;padding:0 0 0 10px;outline:0;border:0;border-radius:0;
   background:transparent;color:var(--n3-text,#f5f5f5);
-  font:400 var(--n3-field-text-size,14px)/var(--n3-field-text-line,20px)
+  font:400 var(--n3-field-text-size,14px)/var(--n3-field-text-line,18px)
     var(--n3-font-ui,"Familjen Grotesk",sans-serif);
   font-variant-numeric:tabular-nums;
   transform:translateY(var(--n3-field-text-shift,-1px));}
 .n3-tenure-unit {box-sizing:border-box;flex:0 0 auto;align-self:center;
   color:var(--n3-text,#f5f5f5);white-space:pre;pointer-events:none;
-  font:400 var(--n3-field-text-size,14px)/var(--n3-field-text-line,20px)
+  font:400 var(--n3-field-text-size,14px)/var(--n3-field-text-line,18px)
     var(--n3-font-ui,"Familjen Grotesk",sans-serif);
   /* O texto do input nativo e um span usam referências de linha distintas.
      Um pixel abaixo alinha a base visível do sufixo à base dos dígitos. */

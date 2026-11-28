@@ -153,7 +153,7 @@ for(const size of VIEWPORTS){
     }
   });
 }
-test('CL-L03 tipografia, alinhamento vertical e hover dos seletores',async({page})=>{
+test('CL-L03 tipografia, alinhamento vertical e hover dos seletores',async({page},info)=>{
   await openClient(page,{width:1024,height:768});
   const loaded=await page.evaluate(async()=>{
     await Promise.all([document.fonts.load('400 14px "Familjen Grotesk"'),
@@ -163,6 +163,41 @@ test('CL-L03 tipografia, alinhamento vertical e hover dos seletores',async({page
       f.status==='loaded'&&f.weight==='400 700');
   });
   expect(loaded,'Fonte Familjen Grotesk não carregada').toBe(true);
+  // Uma fonte carregada pode ainda não ser a escolhida para os glifos.
+  // Consultar o Chromium, além do CSS computado, para identificar a fonte real.
+  const cdp=await page.context().newCDPSession(page);
+  const fontEvidence=[];
+  try {
+    await cdp.send('DOM.enable');
+    await cdp.send('CSS.enable');
+    const {root}=await cdp.send('DOM.getDocument');
+    for(const selector of [
+      '.churn-profile-label',
+      '.st-key-dashboard-quick-fields [data-testid="stWidgetLabel"] p',
+      '.st-key-dashboard-client .churn-panel-heading',
+      '.st-key-dashboard-prediction-tabs [role="tab"]',
+    ]){
+      const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector});
+      expect(nodeId,selector).toBeGreaterThan(0);
+      const {fonts}=await cdp.send('CSS.getPlatformFontsForNode',{nodeId});
+      const style=await page.locator(selector).first().evaluate(el=>{
+        const s=getComputedStyle(el);
+        return {text:el.textContent.trim(),family:s.fontFamily,weight:s.fontWeight,
+          size:s.fontSize,lineHeight:s.lineHeight,variation:s.fontVariationSettings};
+      });
+      fontEvidence.push({selector,...style,fonts});
+    }
+  } finally {
+    await cdp.detach();
+  }
+  await info.attach('CL-L03-fontes-reais',{body:Buffer.from(JSON.stringify(fontEvidence,null,2)),contentType:'application/json'});
+  console.log('CL-L03 fontes reais: '+JSON.stringify(fontEvidence));
+  for(const evidence of fontEvidence){
+    expect(evidence.fonts.some(f=>f.isCustomFont && /familjen\s*grotesk/i.test(f.familyName)),
+      'Fonte efetiva: '+evidence.selector).toBe(true);
+  }
+  await expect(page.locator('.n3-tenure-field')).toHaveCSS('border-color','rgb(101, 104, 109)');
+  await expect(page.locator('[data-testid="stNumberInput"]:has(input[aria-label="Cobrança mensal"]) [data-testid="stNumberInputContainer"]')).toHaveCSS('border-color','rgb(101, 104, 109)');
   const selects=page.locator('.st-key-dashboard-client [data-testid="stSelectbox"]:visible');
   expect(await selects.count()).toBeGreaterThanOrEqual(5);
   for(const el of await selects.all()){
@@ -175,12 +210,14 @@ test('CL-L03 tipografia, alinhamento vertical e hover dos seletores',async({page
       const c=input.getBoundingClientRect(),d=group.getBoundingClientRect();
       return {labelFont:getComputedStyle(title).fontSize,valueFont:getComputedStyle(input).fontSize,
         labelWeight:getComputedStyle(title).fontWeight,valueWeight:getComputedStyle(input).fontWeight,
+        labelLine:getComputedStyle(title).lineHeight,valueLine:getComputedStyle(input).lineHeight,
         labelCenter:b.y+b.height/2-a.y-a.height/2,
         valueCenter:c.y+c.height/2-d.y-d.height/2};
     });
     expect(geom).toBeTruthy();
     expect(geom.labelFont).toBe('15px');expect(geom.valueFont).toBe('14px');
     expect(geom.labelWeight).toBe('400');expect(geom.valueWeight).toBe('400');
+    expect(geom.labelLine).toBe('20px');expect(geom.valueLine).toBe('18px');
     expect(Math.abs(geom.labelCenter)).toBeLessThanOrEqual(2);
     expect(Math.abs(geom.valueCenter)).toBeLessThanOrEqual(2);
   }

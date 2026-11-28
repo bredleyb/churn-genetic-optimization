@@ -527,7 +527,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:900}]){
     async({page},info)=>{
       await openClient(page,viewport);
       const activeColor='rgb(245, 245, 245)',
-        neutralColor='rgb(85, 88, 93)';
+        neutralColor='rgb(101, 104, 109)';
       const assertActive=async group=>{
         await expect(group).toHaveCSS('border-color',activeColor);
         await expect(group).toHaveCSS('border-top-width','1px');
@@ -611,7 +611,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:900}]){
       });
       await expect.poll(angle).toBe(0);
       await expect(svg).toHaveCSS('transition-duration','0.16s');
-      await expect(field).toHaveCSS('border-color','rgb(85, 88, 93)');
+      await expect(field).toHaveCSS('border-color','rgb(101, 104, 109)');
 
       // O portal de opções deve montar ANTES de a seta concluir o giro.
       const popupAtMount=page.evaluate(()=>new Promise(resolve=>{
@@ -652,7 +652,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:900}]){
 
       await page.getByRole('option',{name:'Bienal',exact:true}).click();
       await expect(input).toHaveValue('Bienal');
-      await expect(field).toHaveCSS('border-color','rgb(85, 88, 93)');
+      await expect(field).toHaveCSS('border-color','rgb(101, 104, 109)');
       await expect.poll(angle).toBe(0);
       await screenshot(page,info,'CL-F16-seta-baixo-'+viewport.width);
 
@@ -660,7 +660,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:900}]){
       await expect.poll(angle).toBe(180);
       await page.keyboard.press('Escape');
       await expect.poll(angle).toBe(0);
-      await expect(field).toHaveCSS('border-color','rgb(85, 88, 93)');
+      await expect(field).toHaveCSS('border-color','rgb(101, 104, 109)');
 
       await page.emulateMedia({reducedMotion:'reduce'});
       await expect(svg).toHaveCSS('transition-duration','0s');
@@ -668,6 +668,6 @@ for(const viewport of [{width:1440,height:900},{width:390,height:900}]){
       await expect.poll(angle).toBe(180);
       await page.keyboard.press('Escape');
       await expect.poll(angle).toBe(0);
-      await expect(field).toHaveCSS('border-color','rgb(85, 88, 93)');
+      await expect(field).toHaveCSS('border-color','rgb(101, 104, 109)');
     });
 }

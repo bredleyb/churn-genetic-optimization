@@ -140,7 +140,7 @@ def test_tenure_component_contract_separates_numeric_value_and_visual_unit(clien
     assert 'button.dataset.n3PointerHover = "true"' in js
     assert 'showPointerHover(null)' in js
     assert ".n3-tenure-field:focus-within {" in _COMPONENT_CSS
-    assert "border:1px solid var(--n3-outline,#55585d)" in _COMPONENT_CSS
+    assert "border:1px solid var(--n3-control-outline,#65686d)" in _COMPONENT_CSS
     assert "border-color:var(--n3-text,#f5f5f5)" in _COMPONENT_CSS
     assert ".n3-tenure-field:focus-within::after" not in _COMPONENT_CSS
     assert "box-shadow:inset" not in _COMPONENT_CSS
@@ -158,7 +158,7 @@ def test_shared_css_tokens_and_scroll_contract(client_app):
     css = ui.markup[0]
     for token in (
         "--n3-bg:#000000", "--n3-surface:#0E1013",
-        "--n3-outline:#55585D", "--n3-text:#F5F5F5",
+        "--n3-outline:#55585D", "--n3-control-outline:#65686D", "--n3-text:#F5F5F5",
         "--n3-secondary:#D8D8D8", "--n3-field-height:42px",
         "--n3-field-radius:4px", "--n3-field-text-size:14px",
         "--n3-client-content-inset:10px", "--n3-client-action-height:48px",
@@ -217,7 +217,7 @@ def test_native_numeric_steppers_use_same_hover_and_focus_model(client_app):
         encoding="utf-8"
     )
     assert '[data-testid="stNumberInputContainer"],[data-baseweb="input"]):focus-within' in css
-    assert "border:1px solid var(--n3-outline)!important" in css
+    assert "border:1px solid var(--n3-control-outline)!important" in css
     assert "border-color:var(--n3-text)!important" in css
     assert '[data-testid="stNumberInputContainer"]:focus-within::after' not in css
     assert "border:2px solid var(--n3-text);border-radius:inherit" not in css
