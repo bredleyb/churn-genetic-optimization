@@ -100,7 +100,16 @@ for(const size of VIEWPORTS){
       title:getComputedStyle(el.querySelector('.churn-panel-heading')).color,
     }));
     expect(colors).toEqual({
-      surface:'rgb(14, 16, 19)',border:'rgb(85, 88, 93)',title:'rgb(85, 88, 93)'});
+      surface:'rgb(14, 16, 19)',border:'rgb(40, 42, 45)',title:'rgb(183, 183, 183)'});
+    // Figma 4:2: margens internas medidas no frame mestre.
+    if(size.width===1366 && size.height===768){
+      near(btn.left,36,'Figma: início do formulário',2);
+      near(btn.right,354,'Figma: fim do formulário',2);
+      near(btn.width,318,'Figma: largura do formulário',2);
+      near(tenure.top,161,'Figma: topo do primeiro campo',4);
+      near(contract.left,218,'Figma: segunda coluna',2);
+      near(first.top,88,'Figma: topo dos perfis',4);
+    }
     await ensureNoException(page);
     await screenshot(page,info,'CL-L01-inicial-'+size.width+'x'+size.height);
   });

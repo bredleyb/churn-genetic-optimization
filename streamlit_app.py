@@ -131,7 +131,7 @@ html, body, #root {height:100%;overflow:hidden!important;background:var(--n3-bg)
 .st-key-dashboard-client,.st-key-dashboard-workspace {
   box-sizing:border-box!important;min-width:0!important;min-height:0!important;
   width:100%!important;height:100%!important;max-height:100%!important;
-  background:var(--n3-surface)!important;border:1px solid var(--n3-outline)!important;
+  background:var(--n3-surface)!important;border:1px solid var(--n3-surface-alt)!important;
   border-radius:6px!important;padding:var(--n3-panel-pad)!important;overflow:hidden!important;
 }
 /* Durante o treino, uma cobertura escura ocupa todo o Cliente e
@@ -213,7 +213,7 @@ html, body, #root {height:100%;overflow:hidden!important;background:var(--n3-bg)
   height:20px!important;margin:0!important;padding:0!important;
   font-size:16px!important;line-height:20px!important;font-weight:600!important;
   letter-spacing:0!important;white-space:nowrap!important;
-  text-align:center!important;color:var(--n3-outline)!important;
+  text-align:center!important;color:var(--n3-muted)!important;
 }
 /* Streamlit 1.67: st.selectbox usa React Aria Group/Input/Button.
    O seletor antigo [data-baseweb="select"] não existe nesta versão.
@@ -225,7 +225,7 @@ html, body, #root {height:100%;overflow:hidden!important;background:var(--n3-bg)
 }
 .st-key-dashboard-client [data-testid="stWidgetLabel"] p,
 .st-key-dashboard-client label p {
-  font-size:15px!important;line-height:20px!important;
+  font-size:15px!important;line-height:20px!important;font-weight:400!important;
   color:var(--n3-secondary)!important;margin:0!important;
   transform:translateY(var(--n3-field-text-shift))!important;
 }
@@ -392,7 +392,7 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
    com os mesmos tokens e dimensões, sem ajustes individuais de posição. */
 .churn-profile-label {
   display:block;min-height:20px;margin:0 0 6px;padding:0;
-  font-size:15px;line-height:20px;color:var(--n3-secondary);
+  font-size:15px;line-height:20px;color:var(--n3-text);font-weight:400;
   transform:translateY(var(--n3-field-text-shift));
 }
 .st-key-dashboard-profile-picker {box-sizing:border-box!important;min-width:0!important;width:100%!important;}
@@ -1050,6 +1050,43 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   .st-key-dashboard-detail-tabs [class*="st-key-dashboard-detail-fields-"] > :has([data-testid="stCheckbox"]) {
     grid-column:1/-1;
   }
+}
+/* I7.1 — referência 4:2 (1366 × 768).
+   Cliente: x=36..354; 32 px ações; labels regulares. O gutter
+   bilateral continua reservado para preservar o alinhamento ao rolar. */
+@media(min-width:1024px) {
+  .st-key-dashboard-client {--n3-client-content-inset:1px;}
+  .st-key-dashboard-profile-choices,.st-key-dashboard-profile-actions {
+    height:var(--n3-profile-button-size)!important;
+    min-height:var(--n3-profile-button-size)!important;
+  }
+  .st-key-dashboard-client [data-testid="stSelectbox"] input[role="combobox"],
+  .st-key-dashboard-client [data-testid="stNumberInput"] input {font-weight:400!important;}
+}
+@media(min-width:1366px) {
+  .st-key-dashboard-prediction-tabs [role="tablist"] {
+    min-height:34px!important;height:34px!important;
+    align-items:flex-end!important;gap:41px!important;
+    border-bottom:0!important;box-shadow:none!important;
+  }
+  .st-key-dashboard-prediction-tabs [role="tab"] {
+    min-height:24px!important;height:24px!important;
+    padding:0 0 5px!important;font-size:14px!important;line-height:18px!important;
+    font-weight:400!important;
+  }
+  .st-key-dashboard-prediction-tabs [role="tab"][aria-selected="true"] {font-weight:600!important;}
+  .st-key-dashboard-prediction-tabs [role="tabpanel"] {padding-top:16px!important;}
+  .st-key-dashboard-detail-tabs [role="tablist"] {
+    justify-content:flex-start!important;gap:0!important;
+    border-bottom:0!important;box-shadow:none!important;
+  }
+  .st-key-dashboard-detail-tabs [role="tab"] {
+    padding:0!important;min-width:0!important;font-weight:400!important;
+  }
+  .st-key-dashboard-detail-tabs [role="tab"][aria-selected="true"] {font-weight:600!important;}
+  .st-key-dashboard-detail-tabs [role="tab"]:nth-child(1) {margin-right:43px!important;}
+  .st-key-dashboard-detail-tabs [role="tab"]:nth-child(2) {margin-right:41px!important;}
+  .st-key-dashboard-detail-tabs [role="tab"]:nth-child(3) {margin-right:47px!important;}
 }
 </style>
 """,
