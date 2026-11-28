@@ -175,7 +175,10 @@ test('CL-L03 tipografia, alinhamento vertical e hover dos seletores',async({page
       '.churn-profile-label',
       '.st-key-dashboard-quick-fields [data-testid="stWidgetLabel"] p',
       '.st-key-dashboard-client .churn-panel-heading',
-      '.st-key-dashboard-prediction-tabs [role="tab"]',
+      '.st-key-dashboard-prediction-tabs [role="tab"][aria-selected="true"] p',
+      '.st-key-dashboard-prediction-tabs [role="tab"][aria-selected="false"] p',
+      '.st-key-dashboard-detail-tabs [role="tab"][aria-selected="true"] p',
+      '.st-key-dashboard-detail-tabs [role="tab"][aria-selected="false"] p',
     ]){
       const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector});
       expect(nodeId,selector).toBeGreaterThan(0);
@@ -195,6 +198,13 @@ test('CL-L03 tipografia, alinhamento vertical e hover dos seletores',async({page
   for(const evidence of fontEvidence){
     expect(evidence.fonts.some(f=>f.isCustomFont && /familjen\s*grotesk/i.test(f.familyName)),
       'Fonte efetiva: '+evidence.selector).toBe(true);
+    if(evidence.selector.includes('[aria-selected="true"]')){
+      expect(evidence.weight,evidence.selector).toBe('600');
+      expect(evidence.lineHeight,evidence.selector).toBe('18px');
+    }else if(evidence.selector.includes('[aria-selected="false"]')){
+      expect(evidence.weight,evidence.selector).toBe('400');
+      expect(evidence.lineHeight,evidence.selector).toBe('18px');
+    }
   }
   await expect(page.locator('.n3-tenure-field')).toHaveCSS('border-color','rgb(101, 104, 109)');
   await expect(page.locator('[data-testid="stNumberInput"]:has(input[aria-label="Cobrança mensal"]) [data-testid="stNumberInputContainer"]')).toHaveCSS('border-color','rgb(101, 104, 109)');
