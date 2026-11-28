@@ -100,6 +100,9 @@ html, body, #root {height:100%;overflow:hidden!important;background:var(--n3-bg)
 .stApp [data-testid="stMarkdownContainer"] {
   font-family:var(--n3-font-ui)!important;
 }
+/* O arquivo local é TrueType variável, com eixo wght de 400 a 700.
+   Declarar o formato e a faixa também no CSS evita síntese dos pesos. */
+@font-face {font-family:"Familjen Grotesk";src:url("app/static/FamiljenGrotesk-Variable.ttf") format("truetype");font-style:normal;font-weight:400 700;font-display:swap;}
 /* Logs e bits continuam monoespaçados para manter as colunas alinhadas. */
 @font-face {font-family:"IBM Plex Mono";src:url("app/static/IBMPlexMono-Regular.ttf") format("truetype");font-style:normal;font-weight:400;font-display:swap;}
 @font-face {font-family:"Cascadia Mono";src:url("app/static/CascadiaMono-Variable.ttf") format("truetype");font-style:normal;font-weight:200 700;font-display:swap;}
@@ -1056,6 +1059,10 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
    bilateral continua reservado para preservar o alinhamento ao rolar. */
 @media(min-width:1024px) {
   .st-key-dashboard-client {--n3-client-content-inset:1px;}
+  /* Transferir 5 px do espaço entre o rótulo e os círculos para depois
+     da linha dos perfis. Os campos principais permanecem em y=161. */
+  .st-key-dashboard-profile-picker {padding-bottom:5px!important;}
+  .st-key-dashboard-profile-picker .churn-profile-label {margin-bottom:1px;}
   .st-key-dashboard-profile-choices,.st-key-dashboard-profile-actions {
     height:var(--n3-profile-button-size)!important;
     min-height:var(--n3-profile-button-size)!important;
@@ -1087,7 +1094,15 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   .st-key-dashboard-detail-tabs [role="tab"]:nth-child(1) {margin-right:43px!important;}
   .st-key-dashboard-detail-tabs [role="tab"]:nth-child(2) {margin-right:41px!important;}
   .st-key-dashboard-detail-tabs [role="tab"]:nth-child(3) {margin-right:47px!important;}
+  .st-key-dashboard-detail-tabs [role="tabpanel"] {padding-top:16px!important;}
 }
+/* A linha de fundo do React Aria é um pseudo-elemento, não uma borda.
+   Preservar o indicador ativo e o foco; remover somente a linha contínua. */
+:is(.st-key-dashboard-detail-tabs,.st-key-dashboard-prediction-tabs) [role="tablist"]::after {background:transparent!important;}
+:is(.st-key-dashboard-detail-tabs,.st-key-dashboard-prediction-tabs) [role="tab"] p {
+  font-size:inherit!important;line-height:18px!important;font-weight:400!important;
+}
+:is(.st-key-dashboard-detail-tabs,.st-key-dashboard-prediction-tabs) [role="tab"][aria-selected="true"] p {font-weight:600!important;}
 </style>
 """,
     unsafe_allow_html=True,

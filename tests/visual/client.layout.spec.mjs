@@ -108,7 +108,11 @@ for(const size of VIEWPORTS){
       near(btn.width,318,'Figma: largura do formulário',2);
       near(tenure.top,161,'Figma: topo do primeiro campo',4);
       near(contract.left,218,'Figma: segunda coluna',2);
-      near(first.top,88,'Figma: topo dos perfis',4);
+      near(first.top,88,'Figma: topo dos perfis',2);
+      const gender=await measure(fieldGroup(page,'Gênero'));
+      near(gender.top,374,'Figma: topo de Gênero',3);
+      const senior=await measure(fieldGroup(page,'Pessoa idosa'));
+      near(senior.top,452,'Figma: topo de Pessoa idosa',3);
     }
     await ensureNoException(page);
     await screenshot(page,info,'CL-L01-inicial-'+size.width+'x'+size.height);
@@ -152,9 +156,11 @@ for(const size of VIEWPORTS){
 test('CL-L03 tipografia, alinhamento vertical e hover dos seletores',async({page})=>{
   await openClient(page,{width:1024,height:768});
   const loaded=await page.evaluate(async()=>{
-    await document.fonts.load('400 14px "Familjen Grotesk"');
+    await Promise.all([document.fonts.load('400 14px "Familjen Grotesk"'),
+      document.fonts.load('600 14px "Familjen Grotesk"')]);
     return Array.from(document.fonts).some(f=>
-      f.family.replace(/["']/g,'').trim()==='Familjen Grotesk'&&f.status==='loaded');
+      f.family.replace(/["']/g,'').trim()==='Familjen Grotesk'&&
+      f.status==='loaded'&&f.weight==='400 700');
   });
   expect(loaded,'Fonte Familjen Grotesk não carregada').toBe(true);
   const selects=page.locator('.st-key-dashboard-client [data-testid="stSelectbox"]:visible');
@@ -168,11 +174,13 @@ test('CL-L03 tipografia, alinhamento vertical e hover dos seletores',async({page
       const a=lab.getBoundingClientRect(),b=title.getBoundingClientRect();
       const c=input.getBoundingClientRect(),d=group.getBoundingClientRect();
       return {labelFont:getComputedStyle(title).fontSize,valueFont:getComputedStyle(input).fontSize,
+        labelWeight:getComputedStyle(title).fontWeight,valueWeight:getComputedStyle(input).fontWeight,
         labelCenter:b.y+b.height/2-a.y-a.height/2,
         valueCenter:c.y+c.height/2-d.y-d.height/2};
     });
     expect(geom).toBeTruthy();
     expect(geom.labelFont).toBe('15px');expect(geom.valueFont).toBe('14px');
+    expect(geom.labelWeight).toBe('400');expect(geom.valueWeight).toBe('400');
     expect(Math.abs(geom.labelCenter)).toBeLessThanOrEqual(2);
     expect(Math.abs(geom.valueCenter)).toBeLessThanOrEqual(2);
   }

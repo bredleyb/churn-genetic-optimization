@@ -4,6 +4,7 @@ enableStaticServing = true
 [[theme.fontFaces]]
 family = "Familjen Grotesk"
 url = "app/static/FamiljenGrotesk-Variable.ttf"
+weight = "400 700"
 style = "normal"
 
 [theme]
