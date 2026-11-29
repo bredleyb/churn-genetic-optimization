@@ -102,7 +102,7 @@ for(const size of VIEWPORTS){
     expect(colors).toEqual({
       surface:'rgb(14, 16, 19)',border:'rgb(40, 42, 45)',title:'rgb(183, 183, 183)'});
     // Figma 4:2: margens internas medidas no frame mestre.
-    if(size.width===1366 && size.height===768){
+    if((size.width===1366||size.width===1024) && size.height===768){
       near(btn.left,36,'Figma: início do formulário',2);
       near(btn.right,354,'Figma: fim do formulário',2);
       near(btn.width,318,'Figma: largura do formulário',2);
@@ -133,11 +133,11 @@ for(const size of VIEWPORTS){
       if(size.width>=700&&size.width<1024){
         expect(rect.left).toBeGreaterThanOrEqual(btn.left-2);
         expect(rect.right).toBeLessThanOrEqual(btn.right+2);
-        near(rect.width,(btn.width-12)/2,name+' largura em duas colunas',3);
+        near(rect.width,(btn.width-16)/2,name+' largura em duas colunas',3);
         if(name==='Perfil'){
           const senior=await measure(fieldGroup(page,'Pessoa idosa'));
           near(rect.top,senior.top,'Perfil alinhamento horizontal',2);
-          near(senior.left-rect.right,12,'intervalo das colunas',2);
+          near(senior.left-rect.right,16,'intervalo das colunas',2);
         }
       }else{
         near(rect.left,btn.left,name+' margem esquerda',2);
@@ -254,3 +254,53 @@ test('CL-L04 abas mantém navegação por teclado e foco visível',async({page})
   await tab.press('Enter');
   await expect(tab).toHaveAttribute('aria-selected','true');
 });
+
+// Contratos medidos diretamente nos frames 4:2, 334:10692,
+// 334:10945, 334:11198 e 364:54826; as capturas anteriores testavam
+// apenas a ausência de overflow e não detectavam as variantes divergentes.
+for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,height:1024},{width:390,height:844},{width:320,height:720}]){
+  test('I71-R composição de referência '+size.width,async({page},info)=>{
+    await openClient(page,size);
+    const panel=await measure(client(page)),btn=await measure(action(page));
+    const first=await measure(profileCircles(page).first());
+    const tenure=await measure(page.locator('.n3-tenure-field'));
+    const contract=await measure(fieldGroup(page,'Tipo de contrato'));
+    const internet=await measure(fieldGroup(page,'Serviço de internet'));
+    const charge=await measure(page.locator('[data-testid="stNumberInput"]:has(input[aria-label="Cobrança mensal"]) [data-testid="stNumberInputContainer"]'));
+    const gender=await measure(fieldGroup(page,'Gênero'));
+    const narrow=size.width<390,tablet=size.width===768;
+    const x=narrow?24:36;
+    near(btn.left,x,'margem de referência',2);
+    near(btn.right,panel.right-(narrow?12:24),'margem direita',2);
+    near(first.width,32,'círculo de perfil',1);
+    near(first.height,32,'altura de perfil',1);
+    near(first.top,88,'posição dos perfis',2);
+    near(tenure.top,161,'primeiro campo',3);
+    if(narrow){
+      near(tenure.width,272,'tempo em largura integral',2);
+      near(charge.width,272,'cobrança em largura integral',2);
+      near(contract.top,239,'contrato na segunda linha',3);
+      near(internet.top,239,'internet na segunda linha',3);
+      near(internet.left-contract.right,16,'intervalo entre categorias',2);
+      near(charge.top,317,'cobrança na terceira linha',3);
+      near(gender.top,452,'primeiro campo secundário',4);
+    }else{
+      near(contract.top,161,'contrato na primeira linha',3);
+      near(internet.top,239,'internet na segunda linha',3);
+      near(charge.top,239,'cobrança na segunda linha',3);
+      near(gender.top,374,'primeiro campo secundário',4);
+      if(tablet){
+        near(tenure.width,340,'largura de coluna tablet',2);
+        near(contract.left-tenure.right,16,'intervalo tablet',2);
+        near(panel.height,588,'altura do Cliente tablet',6);
+      }
+    }
+    const nav=await measure(page.locator('.st-key-dashboard-prediction-tabs [role="tablist"]'));
+    const workspace=await measure(page.locator('.st-key-dashboard-workspace'));
+    const status=await measure(page.locator('.n3-status'));
+    near(nav.top-workspace.top,33,'posição da navegação',2);
+    near(status.top-workspace.top,83,'posição do status',2);
+    await screenshot(page,info,'I71-R-inicial-'+size.width);
+    await ensureNoException(page);
+  });
+}

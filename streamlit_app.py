@@ -465,8 +465,8 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   background:var(--n3-elevated)!important;
 }
 .st-key-dashboard-profile-actions [data-testid="stButton"] button:disabled {
-  background:var(--n3-bg)!important;color:var(--n3-outline)!important;
-  border-color:var(--n3-line)!important;opacity:.65!important;cursor:default!important;
+  background:var(--n3-surface)!important;color:var(--n3-outline)!important;
+  border-color:var(--n3-outline)!important;opacity:.65!important;cursor:default!important;
 }
 .st-key-dashboard-profile-choices [data-testid="stButton"] button:focus-visible,
 .st-key-dashboard-profile-actions [data-testid="stButton"] button:focus-visible {
@@ -1184,6 +1184,89 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 }
 @media(min-width:1024px) and (max-width:1365px), (max-width:699px) {
   .churn-comparison .churn-models {grid-template-columns:minmax(0,1fr);gap:10px;}
+}
+/* I7.1 — reauditoria das variantes 1024, 768, 390 e 320.
+   As mesmas entradas e chaves continuam montadas; mudar somente o layout. */
+.st-key-dashboard-client {
+  --n3-client-content-inset:1px;--n3-profile-button-size:32px;--n3-profile-button-gap:4px;
+}
+.st-key-dashboard-profile-picker {padding-bottom:5px!important;}
+.st-key-dashboard-profile-picker .churn-profile-label {margin-bottom:1px;}
+.st-key-dashboard-profile-choices,.st-key-dashboard-profile-actions {
+  height:var(--n3-profile-button-size)!important;min-height:var(--n3-profile-button-size)!important;
+}
+.st-key-dashboard-workspace {gap:0!important;}
+.st-key-dashboard-prediction-tabs [role="tablist"] {
+  min-height:34px!important;height:34px!important;align-items:flex-end!important;
+  gap:0!important;border-bottom:0!important;box-shadow:none!important;
+}
+.st-key-dashboard-prediction-tabs [role="tab"] {
+  min-height:24px!important;height:24px!important;padding:0 0 5px!important;
+  font-size:14px!important;line-height:18px!important;font-weight:400!important;
+}
+.st-key-dashboard-prediction-tabs [role="tab"][aria-selected="true"] {font-weight:600!important;}
+.st-key-dashboard-prediction-tabs [role="tabpanel"] {padding-top:16px!important;}
+@media(min-width:700px) {
+  .st-key-dashboard-prediction-tabs [role="tablist"] {justify-content:flex-start!important;}
+  .st-key-dashboard-prediction-tabs [role="tab"]:nth-child(1) {width:39px;margin-right:41px!important;}
+  .st-key-dashboard-prediction-tabs [role="tab"]:nth-child(2) {width:53px;margin-right:38px!important;}
+  .st-key-dashboard-prediction-tabs [role="tab"]:nth-child(3) {width:53px;margin-right:38px!important;}
+  .st-key-dashboard-prediction-tabs [role="tab"]:nth-child(4) {width:75px;}
+}
+.st-key-dashboard-detail-tabs [role="tablist"] {
+  justify-content:flex-start!important;gap:0!important;
+  border-bottom:0!important;box-shadow:none!important;
+}
+.st-key-dashboard-detail-tabs [role="tab"] {
+  padding:0!important;min-width:0!important;font-size:14px!important;font-weight:400!important;
+}
+.st-key-dashboard-detail-tabs [role="tab"][aria-selected="true"] {font-weight:600!important;}
+.st-key-dashboard-detail-tabs [role="tabpanel"] {padding-top:16px!important;}
+@media(min-width:390px) and (max-width:699px), (min-width:1024px) {
+  .st-key-dashboard-detail-tabs [role="tab"]:nth-child(1) {margin-right:43px!important;}
+  .st-key-dashboard-detail-tabs [role="tab"]:nth-child(2) {margin-right:41px!important;}
+  .st-key-dashboard-detail-tabs [role="tab"]:nth-child(3) {margin-right:47px!important;}
+}
+@media(min-width:700px) and (max-width:1023px) {
+  .st-key-dashboard-detail-tabs [role="tablist"] {justify-content:space-between!important;padding-right:30px!important;}
+  .st-key-dashboard-quick-fields [data-testid="stHorizontalBlock"] {
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important;
+  }
+  .st-key-dashboard-quick-fields [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    width:100%!important;min-width:0!important;max-width:none!important;
+  }
+  .st-key-dashboard-detail-tabs [class*="st-key-dashboard-detail-fields-"] {column-gap:16px!important;}
+  .st-key-dashboard-client-footer {padding-top:33px!important;}
+}
+@media(max-width:699px) {
+  .st-key-dashboard-prediction-tabs [role="tablist"] {justify-content:space-between!important;}
+}
+@media(max-width:389px) {
+  /* O Figma estreito reserva 12 px de cada lado do painel de 296 px.
+     A rolagem continua nativa; a calha visível não consome largura. */
+  .st-key-dashboard-client-fields,.st-key-dashboard-client-footer {
+    padding-inline:0!important;scrollbar-width:none!important;
+  }
+  .st-key-dashboard-quick-fields {
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px 16px!important;align-items:start!important;
+  }
+  .st-key-dashboard-quick-fields > [data-testid="stLayoutWrapper"],
+  .st-key-dashboard-quick-fields [data-testid="stHorizontalBlock"]:has(.st-key-dashboard-tenure-control),
+  .st-key-dashboard-quick-fields [data-testid="stHorizontalBlock"]:has(input[aria-label="Cobrança mensal"]) {
+    display:contents!important;
+  }
+  .st-key-dashboard-quick-fields [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+    width:100%!important;max-width:none!important;min-width:0!important;
+  }
+  .st-key-dashboard-quick-fields [data-testid="stColumn"]:has(.st-key-dashboard-tenure-control),
+  .st-key-dashboard-quick-fields [data-testid="stColumn"]:has(input[aria-label="Cobrança mensal"]) {grid-column:1/-1;}
+  .st-key-dashboard-detail-tabs [role="tablist"] {justify-content:space-between!important;padding-right:30px!important;}
+  .st-key-dashboard-prediction-tabs [role="tab"] {font-size:13px!important;}
+}
+/* Na composição compacta o separador é horizontal, como em 333:10197. */
+@media(max-width:1365px) {
+  .n3-status-progress::before,.n3-status-stat::before {display:none;}
 }
 </style>
 """,

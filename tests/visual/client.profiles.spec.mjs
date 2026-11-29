@@ -10,7 +10,7 @@ test('CL-P01 seleção, cópia, edições isoladas, restauração e exclusão se
   await expect(add).toBeVisible();
   await expect(restore).toBeDisabled();
   await expect(remove).toBeDisabled();
-  await expect(restore).toHaveCSS('background-color','rgb(0, 0, 0)');
+  await expect(restore).toHaveCSS('background-color','rgb(14, 16, 19)');
   await replaceMonths(page,24);
   await expect(restore).toBeEnabled();
   await restore.hover();

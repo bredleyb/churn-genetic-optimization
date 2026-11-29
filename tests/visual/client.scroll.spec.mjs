@@ -37,9 +37,8 @@ for(const size of [{width:1024,height:600},{width:390,height:600}]){
     });
     expect(metrics.gutter).toBe('stable both-edges');
     expect(metrics.footerGutter).toBe(metrics.gutter);
-    // Calha bilateral + padding compõem a margem real. Desde I7.1,
-    // desktop usa 1 px de padding e mobile mantém 10 px.
-    const inset=size.width>=1024?1:10;
+    // Margem de 24 px do Figma: calha bilateral e 1 px de padding.
+    const inset=1;
     expect(metrics.left).toBe(inset);expect(metrics.right).toBe(inset);
     expect(metrics.footerLeft).toBe(metrics.left);
     expect(metrics.footerRight).toBe(metrics.right);
