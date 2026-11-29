@@ -1127,6 +1127,64 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   font-size:inherit!important;line-height:18px!important;font-weight:400!important;
 }
 :is(.st-key-dashboard-detail-tabs,.st-key-dashboard-prediction-tabs) [role="tab"][aria-selected="true"] p {font-weight:600!important;}
+/* I7.3 — cards de resultado, referência 4:2 / 5:182 e variantes
+   compactas 334:10692 / 334:10945 / 334:11198 / 364:54826.
+   Coordenadas relativas ao cartão; o tooltip permanece no portal. */
+.churn-comparison .churn-models {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.churn-comparison .churn-model,.churn-comparison .churn-model+.churn-model {
+  position:relative;box-sizing:border-box;min-width:0;height:146px;min-height:146px;
+  background:var(--n3-surface);border:1px solid var(--n3-surface-alt);
+  border-radius:6px;padding:0 19px;
+  --n3-model-inset:19px;--n3-model-track-top:98px;
+}
+.churn-comparison .churn-model-name {
+  position:absolute;left:var(--n3-model-inset);right:var(--n3-model-inset);top:12px;
+  height:24px;display:flex;justify-content:space-between;align-items:center;
+  font-size:15px;line-height:20px;font-weight:600;color:var(--n3-text);
+}
+.churn-comparison .n3-info-trigger {margin-left:0;margin-right:-3px;color:var(--n3-muted);}
+.churn-comparison .churn-prediction-value {
+  position:absolute;right:var(--n3-model-inset);top:34px;height:58px;
+  display:flex;align-items:center;justify-content:flex-end;
+  margin:0;font-size:36px;line-height:44px;font-weight:600;letter-spacing:0;
+  white-space:nowrap;color:var(--n3-text);
+}
+.churn-comparison .churn-prediction-value.is-negative {color:var(--n3-negative);}
+.churn-comparison .churn-prediction-value.is-positive {color:var(--n3-positive);}
+.churn-comparison .churn-prediction-value.is-unavailable {font-size:24px;line-height:30px;color:var(--n3-secondary);}
+.churn-comparison .churn-prediction-value.is-unavailable:not(.is-empty) {font-size:18px;}
+.churn-comparison .n3-prob-suffix {font-size:24px;line-height:30px;color:var(--n3-muted);align-self:center;transform:translateY(4px);}
+.churn-comparison .churn-outcome {
+  position:absolute;left:var(--n3-model-inset);bottom:54px;
+  font-size:13px;line-height:20px;font-weight:400;color:var(--n3-muted);white-space:nowrap;
+}
+.churn-comparison .n3-risk-track {
+  position:absolute;left:var(--n3-model-inset);right:var(--n3-model-inset);top:var(--n3-model-track-top);
+  height:11px;margin:0;border-radius:6px;
+  background:linear-gradient(to right,#222A25 0 50%,#2C2324 50% 100%);
+}
+.churn-comparison .n3-risk-fill {position:absolute;left:0;top:2px;height:7px;border-radius:4px;}
+.churn-comparison .n3-risk-threshold {left:50%;top:-4px;bottom:auto;width:2px;height:19px;transform:translateX(-50%);background:var(--n3-text);}
+.churn-comparison .n3-risk-scale {
+  position:absolute;left:var(--n3-model-inset);right:var(--n3-model-inset);
+  top:calc(var(--n3-model-track-top) + 19px);height:18px;
+  margin:0;font-size:12px;line-height:18px;font-weight:400;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.churn-comparison .n3-risk-scale span:nth-child(2) {text-align:center;}
+.churn-comparison .n3-risk-scale span:last-child {text-align:right;}
+@media(max-width:1365px) {
+  .churn-comparison .churn-model,.churn-comparison .churn-model+.churn-model {
+    height:158px;min-height:158px;padding:0 20px;
+    --n3-model-inset:20px;--n3-model-track-top:111px;
+  }
+  .churn-comparison .churn-model-name {top:13px;}
+  .churn-comparison .churn-prediction-value {top:35px;height:50px;}
+  .churn-comparison .churn-outcome {bottom:auto;top:85px;}
+}
+@media(min-width:1024px) and (max-width:1365px), (max-width:699px) {
+  .churn-comparison .churn-models {grid-template-columns:minmax(0,1fr);gap:10px;}
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -1485,12 +1543,12 @@ def _render_prediction_comparison(run: dict | None, status: str, *, slot) -> Non
         probability, outcome, semantic = probability_values(entry)
         if probability is None:
             value = escape(unavailable)
-            value_class = "is-unavailable"
+            value_class = "is-unavailable is-empty" if unavailable == "—" else "is-unavailable"
             fill = ""
             accessible = "Probabilidade ainda indisponível"
         else:
             value = f"{probability:.2f}".replace(".", ",") + '<span class="n3-prob-suffix">%</span>'
-            value_class = ""
+            value_class = semantic
             fill = f'<div class="n3-risk-fill {semantic}" style="width:{probability:.8f}%"></div>'
             accessible = f"Probabilidade de cancelamento: {probability:.2f}%".replace(".", ",")
         return (f'<div class="churn-model" aria-label="{escape(model)}">'
@@ -1499,11 +1557,11 @@ def _render_prediction_comparison(run: dict | None, status: str, *, slot) -> Non
                     "Regressão logística com as 19 características originais."
                     if model == "Referência" else
                     "Regressão logística com as características escolhidas pela busca genética."
-                ) + " O valor exibido é a probabilidade de cancelamento. Limiar: 50%; a classe é retornada pelo estimador.")
+                ) + f" {details}. O valor exibido é a probabilidade de cancelamento. Limiar: 50%; a classe é retornada pelo estimador."
+                    + (f" Classe prevista: {outcome}." if outcome else ""))
                 + '</div>'
-                f'<div class="churn-model-detail">{escape(details)}</div>'
-                f'<div class="churn-prediction-value {value_class}">{value}</div>'
-                f'<div class="churn-outcome {semantic}">{escape(outcome or "Probabilidade de cancelamento")}</div>'
+                f'<div class="churn-prediction-value {value_class}" aria-label="{escape(accessible + (f" · Classe: {outcome}" if outcome else ""), quote=True)}">{value}</div>'
+                '<div class="churn-outcome">Probabilidade de cancelamento</div>'
                 f'<div class="n3-risk-track" role="img" aria-label="{escape(accessible, quote=True)}">'
                 f'{fill}<span class="n3-risk-threshold" aria-hidden="true"></span></div>'
                 '<div class="n3-risk-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div></div>')

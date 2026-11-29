@@ -129,6 +129,13 @@ test('CL-B03 integração real: cálculo, conclusão, legenda e dados alterados'
     await screenshot(page,info,'I72-cancelamento-1024');
     await expect(page.locator('.n3-status [role="progressbar"]')).toHaveAttribute('aria-valuenow','15');
     await expect(page.locator('.n3-risk-fill')).toHaveCount(2);
+    for(const value of await page.locator('.churn-prediction-value').all()){
+      await expect(value).toHaveCSS('color','rgb(255, 100, 100)');
+      await expect(value).toHaveCSS('font-size','36px');
+      await expect(value.locator('.n3-prob-suffix')).toHaveCSS('font-size','24px');
+    }
+    for(const fill of await page.locator('.n3-risk-fill').all())await expect(fill).toHaveCSS('height','7px');
+    await expect(page.locator('.churn-outcome')).toHaveText(['Probabilidade de cancelamento','Probabilidade de cancelamento']);
     await expect(page.locator('.n3-risk-threshold')).toHaveCount(2);
     await expect(page.locator('.n3-f1-line')).toHaveCount(1);
     await expect(page.locator('.n3-fitness-line')).toHaveCount(1);

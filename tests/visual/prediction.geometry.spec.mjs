@@ -33,6 +33,11 @@ test('PR-G02 segundo exemplo real: permanência, métricas e terminal',async({pa
   await expect(page.locator('.n3-status-reduction')).toHaveText('−52,6%');
   await expect(page.locator('.churn-prediction-value')).toHaveText(['0,37%','0,71%']);
   await expect(page.locator('.n3-risk-fill.is-positive')).toHaveCount(2);
+  for(const value of await page.locator('.churn-prediction-value').all()){
+    await expect(value).toHaveCSS('color','rgb(95, 226, 154)');
+    await expect(value).toHaveCSS('font-size','36px');
+    await expect(value.locator('.n3-prob-suffix')).toHaveCSS('font-size','24px');
+  }
   await noOverlap(page);
   await screenshot(page,info,'PR-G02-permanencia-1366');
   const workspace=page.locator('.st-key-dashboard-workspace');
