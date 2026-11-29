@@ -91,7 +91,12 @@ test('I711 tooltip fecha quando o alvo sai da área visível',async({page},info)
   await trigger.click();
   const tip=page.getByRole('tooltip');
   await expect(tip).toBeVisible();
-  await panel.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+  // Rolar o elemento final pela cadeia de scrollports efetivos, em vez
+  // de presumir que o tabpanel é o nó que efetivamente rola.
+  const monitor=panel.locator('.st-key-dashboard-monitor-section');
+  await monitor.scrollIntoViewIfNeeded();
+  await expect(monitor).toBeInViewport({ratio:0.8});
+  await expect(trigger).not.toBeInViewport();
   await expect(tip).toBeHidden();
   await expect(trigger).not.toHaveAttribute('aria-describedby','n3-workspace-tooltip');
   await trigger.scrollIntoViewIfNeeded();

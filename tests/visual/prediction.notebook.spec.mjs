@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {openClient,client,fields,action,tabs,measure,near,screenshot,ensureNoException} from './client.helpers.mjs';
+import {openClient,client,fields,action,tabs,measure,near,screenshot,ensureNoException,replaceMonths} from './client.helpers.mjs';
 
 async function centeredIcon(button){
   const geometry=await button.evaluate(el=>{
@@ -69,3 +69,70 @@ for(const size of [{width:1366,height:650},{width:1280,height:720}]){
     await ensureNoException(page);
   });
 }
+
+
+// I7.12: verificar toda a área textual antes de qualquer auto-scroll.
+async function assertTextualFit(page,info,name,suffix){
+  const nav=page.locator('.st-key-dashboard-prediction-tabs');
+  await nav.getByRole('tab',{name,exact:true}).click();
+  const panel=nav.getByRole('tabpanel',{name,exact:true});
+  const metrics=name==='Métricas';
+  const root=panel.locator(metrics?'.n3-metrics':'.n3-methodology');
+  const last=root.locator(metrics?'.n3-metrics-summary':'.n3-method-source');
+  await expect(root).toBeVisible();
+  const geometry=await root.evaluate(el=>{
+    const panel=el.closest('[role="tabpanel"]');
+    const r=el.getBoundingClientRect();
+    const viewport={width:innerWidth,height:innerHeight,dpr:devicePixelRatio};
+    const ancestors=[];
+    for(let n=el.parentElement;n&&n.closest('.st-key-dashboard-workspace');n=n.parentElement){
+      const b=n.getBoundingClientRect(),s=getComputedStyle(n);
+      ancestors.push({name:n.dataset.testid||n.className.toString().slice(0,120),
+        top:b.top,bottom:b.bottom,overflowY:s.overflowY,
+        clientHeight:n.clientHeight,scrollHeight:n.scrollHeight,scrollTop:n.scrollTop});
+    }
+    return {viewport,top:r.top,bottom:r.bottom,height:r.height,ancestors,
+      distance:panel.scrollHeight-panel.clientHeight,scrollTop:panel.scrollTop};
+  });
+  await info.attach('I712-'+name+'-'+suffix,{body:JSON.stringify(geometry,null,2),contentType:'application/json'});
+  await screenshot(page,info,'I712-'+name+'-'+suffix);
+  expect(geometry.distance,'rolagem residual '+name).toBeLessThanOrEqual(1);
+  expect(geometry.scrollTop,'posição inicial '+name).toBe(0);
+  expect(geometry.bottom,'conteúdo dentro da viewport '+name).toBeLessThanOrEqual(geometry.viewport.height-12+1);
+  for(const a of geometry.ancestors.filter(a=>['hidden','auto','scroll','clip'].includes(a.overflowY)&&a.clientHeight>0)){
+    expect(geometry.bottom,'recorte '+a.name).toBeLessThanOrEqual(a.bottom+1);
+  }
+  await expect(last).toBeInViewport({ratio:1});
+  if(metrics){
+    await expect(root.locator('tbody td')).toHaveCount(20);
+    await expect(root.locator('tbody td').first()).toHaveCSS('font-size','16px');
+    await expect(root.locator('tbody th').first()).toHaveCSS('font-size','16px');
+  }else{
+    await expect(root.locator('.n3-method-card')).toHaveCount(7);
+    await expect(root.locator('.n3-method-card p').first()).toHaveCSS('font-size','14px');
+    await expect(root.locator('.n3-method-card p').first()).toHaveCSS('line-height','20px');
+  }
+}
+for(const size of [{width:1920,height:930},{width:1536,height:740},{width:1536,height:720},{width:1366,height:720},{width:1366,height:700},{width:1366,height:767}]){
+  test('I712 abas textuais sem rolagem '+size.width+'x'+size.height,async({page},info)=>{
+    await openClient(page,size);
+    for(const name of ['Métricas','Metodologia'])await assertTextualFit(page,info,name,size.width+'x'+size.height);
+    await ensureNoException(page);
+  });
+}
+test('I712 métricas reais e históricas sem recorte 1536x720',async({page},info)=>{
+  test.slow();
+  await openClient(page,{width:1536,height:720});
+  await action(page).click();
+  await expect(page.locator('.churn-workspace-heading')).toHaveAttribute('data-run-state','complete',{timeout:120000});
+  await assertTextualFit(page,info,'Métricas','concluido');
+  const cells=page.locator('.n3-metrics-table tbody td');
+  const values=await cells.allTextContents();
+  expect(values.slice(0,2)).toEqual(['0,6040','0,5869']);
+  await replaceMonths(page,4);
+  await expect(page.locator('.churn-workspace-heading')).toHaveAttribute('data-run-state','stale');
+  await expect(page.locator('.n3-metrics-header h3')).toHaveText('Métricas · execução anterior');
+  await assertTextualFit(page,info,'Métricas','historico');
+  await expect(cells).toHaveText(values);
+  await ensureNoException(page);
+});

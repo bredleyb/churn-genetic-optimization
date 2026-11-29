@@ -1830,6 +1830,37 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   .n3-method-pipeline .n3-method-card:nth-child(3),
   .n3-method-limitations .n3-method-card:nth-child(3) {min-height:130px;}
 }
+/* I7.11-R / I7.12 — ajuste de altura das abas textuais em desktop.
+   As referências de 768 px e variantes empilhadas mantêm a geometria.
+   Reduzir apenas espaço livre, mantendo fontes, entrelinhas, dados e
+   rolagem acessível sempre que o conteúdo efetivamente exigir. */
+.stApp .n3-metrics-header h3:not(.n3-metrics-sr-only) {
+  margin:0!important;padding:0!important;font-size:15px!important;line-height:20px!important;
+}
+@media(min-width:1366px) and (min-height:768px) and (max-height:800px) {
+  .stApp .n3-metrics:has(.n3-metrics-header h3:not(.n3-metrics-sr-only)) {gap:9px;}
+}
+@media(min-width:1366px) and (min-height:700px) and (max-height:767px) {
+  .stApp .n3-metrics,.stApp .n3-methodology {
+    --n3-textual-deficit:calc(768px - 100dvh);
+  }
+  .stApp .n3-metrics {
+    gap:clamp(6px,calc(12px - var(--n3-textual-deficit)/8),12px);
+    --n3-metric-row:clamp(29px,calc(34px - var(--n3-textual-deficit)/14),34px);
+  }
+  .stApp .n3-metrics:has(.n3-metrics-header h3:not(.n3-metrics-sr-only)) {
+    gap:clamp(4px,calc(9px - var(--n3-textual-deficit)/8),9px);
+  }
+  .stApp .n3-methodology {
+    gap:clamp(12px,calc(24px - var(--n3-textual-deficit)/6),24px);
+  }
+  .n3-methodology .n3-method-topics {
+    gap:clamp(14px,calc(32px - var(--n3-textual-deficit)/4),32px);
+  }
+  .n3-methodology .n3-method-column {
+    gap:clamp(10px,calc(16px - var(--n3-textual-deficit)/12),16px);
+  }
+}
 </style>
 """,
     unsafe_allow_html=True,
