@@ -1440,9 +1440,20 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 }
 .st-key-dashboard-monitor-header {
   display:grid!important;grid-template-columns:minmax(0,1fr) 32px!important;
-  gap:8px!important;align-items:center!important;height:32px!important;min-height:32px!important;
+  grid-template-rows:32px!important;grid-auto-rows:32px!important;
+  gap:8px!important;align-items:start!important;height:32px!important;min-height:32px!important;
 }
 .st-key-dashboard-monitor-header > * {min-width:0!important;}
+/* O wrapper do download com tooltip pode ter altura intrínseca maior.
+   A linha explícita mantém a caixa do título centrada em 32 px. */
+.st-key-dashboard-monitor-header > [data-testid="stElementContainer"]:has(.churn-monitor-title) {
+  display:flex!important;align-items:center!important;height:32px!important;
+  min-height:32px!important;margin:0!important;padding:0!important;
+}
+.st-key-dashboard-monitor-header [data-testid="stMarkdown"]:has(.churn-monitor-title),
+.st-key-dashboard-monitor-header [data-testid="stMarkdownContainer"]:has(.churn-monitor-title) {
+  margin:0!important;padding:0!important;
+}
 .st-key-dashboard-monitor-header .churn-monitor-title {
   font-size:15px;font-weight:600;line-height:20px;margin:0;padding:0;
 }

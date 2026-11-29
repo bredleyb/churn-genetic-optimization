@@ -10,7 +10,11 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
     const download=card.getByRole('button',{name:'Baixar log'});
     const console=card.locator('.churn-console-lines');
     const r=await measure(card),t=await measure(title),b=await measure(download),c=await measure(console);
+    const header=await measure(card.locator('.st-key-dashboard-monitor-header'));
+    await info.attach('I77-geometria-'+size.width,{body:JSON.stringify({card:r,header,title:t,download:b,console:c},null,2),contentType:'application/json'});
     near(r.height,210,'altura monitor',1);
+    near(header.top-r.top,11,'topo cabeçalho',1);
+    near(header.height,32,'altura cabeçalho',1);
     near(r.width,({1366:280,1024:590,768:712,390:334,320:280})[size.width],'largura monitor',2);
     near(t.left-r.left,20,'título',1);
     near(t.top-r.top,17,'topo título',1);
