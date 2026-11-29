@@ -42,3 +42,42 @@ test('PR-A02 toque abre e fecha tooltip informativo',async({browser})=>{
     await ensureNoException(page);
   } finally { await context.close(); }
 });
+
+
+for (const width of [1366,1024,390,320]) {
+  test('I711 tooltip resumo: geometria, hover e saída '+width,async({page},info)=>{
+    await openClient(page,{width,height:768});
+    const trigger=page.getByRole('button',{name:'Informações: Impacto da seleção',exact:true});
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.hover();
+    const tip=page.getByRole('tooltip');
+    await expect(tip).toBeVisible();
+    await expect(tip).toHaveCSS('width','270px');
+    await expect(tip).toContainText('Δ = genético − referência');
+    await expect(tip.locator('strong')).toHaveCSS('font-size','14px');
+    await expect(tip.locator('p')).toHaveCSS('line-height','16px');
+    const [b,a]=await Promise.all([tip.boundingBox(),trigger.boundingBox()]);
+    expect(b.x).toBeGreaterThanOrEqual(7);
+    expect(b.x+b.width).toBeLessThanOrEqual(width-7);
+    expect(b.y).toBeGreaterThanOrEqual(7);
+    expect(b.y+b.height).toBeLessThanOrEqual(761);
+    if(a.y>=b.height+14) {
+      await expect(tip).toHaveAttribute('data-placement','above');
+      expect(Math.abs(a.y-b.y-b.height-6)).toBeLessThanOrEqual(1);
+    }
+    await tip.hover();
+    await page.waitForTimeout(250);
+    await expect(tip).toBeVisible();
+    await screenshot(page,info,'I711-impacto-'+width);
+    await page.mouse.move(1,1);
+    await expect(tip).toBeHidden();
+    await expect(trigger).not.toHaveAttribute('aria-describedby','n3-workspace-tooltip');
+    await trigger.focus();
+    await expect(tip).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(tip).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page.locator('#n3-workspace-tooltip')).toHaveCount(1);
+    await ensureNoException(page);
+  });
+}

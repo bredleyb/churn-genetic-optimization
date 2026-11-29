@@ -999,6 +999,11 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 .n3-tooltip[data-kind="info"] {width:256px;padding:10px 12px;}
 .n3-tooltip strong {display:block;color:#F5F5F5;font-size:13px;line-height:18px;font-weight:600;margin-bottom:2px;}
 .n3-tooltip[data-kind="info"] strong {font-size:14px;margin-bottom:4px;}
+.n3-tooltip[data-kind="info"][data-variant="summary"] {
+  width:270px;max-width:min(308px,calc(100vw - 16px));padding:9px 11px;
+}
+.n3-tooltip[data-kind="info"][data-variant="summary"] strong {line-height:18px;margin-bottom:4px;}
+.n3-tooltip[data-kind="info"][data-variant="summary"] p {font-size:12px;line-height:16px;}
 .n3-tooltip p {font:inherit;margin:0;white-space:pre-line;}
 .churn-bit:not([data-n3-tip]) {cursor:default;}
 .churn-bit[data-n3-tip] {cursor:help;}
@@ -2336,14 +2341,14 @@ def _render_chromosome(chromosome: tuple[int, ...] | None, title: str, *, slot,
         attrs = (_tooltip_attributes(heading, description) + ' tabindex="0"'
                  if bit is not None else "")
         bits.append(
-            f'<span class="churn-bit {"is-unavailable" if bit is None else "is-on" if bit else "is-off"}" {attrs} '
+            f'<span role="img" class="churn-bit {"is-unavailable" if bit is None else "is-on" if bit else "is-off"}" {attrs} '
             f'aria-label="{escape(heading + " · " + description, quote=True)}">'
             f'{"—" if bit is None else bit}</span>'
         )
     count = "—" if chromosome is None else str(sum(chromosome))
     markup = (f'<section class="churn-chromosome" aria-label="Cromossomo de 19 características · {count} / 19 incluídas">'
               f'<div class="churn-section-top"><h3>{escape(title)}</h3>'
-              + _info_tooltip("Subconjunto", "Cada gene corresponde a uma característica original. 1 indica inclusão; 0, exclusão; —, ausência de candidato. O valor pertence ao cliente da execução exibida.")
+              + _info_tooltip("Subconjunto", "Cada gene representa uma característica (1 = incluída; 0 = excluída). A grade mostra o candidato em avaliação e, ao final, o melhor encontrado por fitness: F1 médio em validação cruzada menos a penalização por quantidade de características. A busca não garante o ótimo global. — indica ausência de candidato.")
               + '</div>'
               f'<div class="churn-bits"><div class="churn-gene-row">{"".join(bits[:10])}</div>'
               f'<div class="churn-gene-row">{"".join(bits[10:])}</div></div>'
@@ -2427,7 +2432,7 @@ def _render_impact(run: dict | None, *, slot, historical: bool = False) -> None:
     title = "Impacto · execução anterior" if historical else "Impacto da seleção"
     slot.markdown(
         f'<section class="n3-impact" aria-label="{title}"><div class="churn-section-top"><h3>{title}</h3>'
-        + _info_tooltip("Impacto da seleção", "Genético − referência, no mesmo conjunto de teste reservado. Δ F1-score e Δ Recall (p.p.) negativos indicam pior desempenho; Δ Falsos neg. positivo indica mais cancelamentos não identificados. Reduzir características não garante ganho preditivo.")
+        + _info_tooltip("Impacto da seleção", "No conjunto de teste, Δ = genético − referência.\nF1-score e recall (p.p.): quedas indicam perda de desempenho.\nFalsos negativos: aumento indica mais cancelamentos não identificados.")
         + '</div>'
         f'<dl class="churn-metrics">{"".join(rows)}</dl>'
         '<div class="n3-impact-divider" aria-hidden="true"></div>'

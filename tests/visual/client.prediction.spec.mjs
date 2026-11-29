@@ -159,6 +159,24 @@ test('CL-B03 integração real: cálculo, conclusão, legenda e dados alterados'
     await expect(page.getByRole('tooltip')).toContainText('Geração 1');
     await expect(page.getByRole('tooltip')).toContainText('Fitness:');
     await page.keyboard.press('Escape');
+    // Cada região analítica deve expor seu conteúdo real por foco e fechar
+    // sem deixar outro tooltip ou descrição ativa.
+    const tip=page.getByRole('tooltip');
+    for(const [selector,total,prefix] of [['.churn-bit[data-n3-tip]',19,'Gene'],['.n3-chart-point',15,'Geração']]){
+      const targets=page.locator(selector);
+      await expect(targets).toHaveCount(total);
+      for(let i=0;i<total;i++){
+        const target=targets.nth(i);
+        await target.scrollIntoViewIfNeeded();
+        await target.focus();
+        if(!await tip.isVisible()) await page.keyboard.press('Enter');
+        await expect(tip.locator('strong')).toContainText(prefix+' '+(i+1));
+        await expect(tip.locator('p')).toHaveText(await target.getAttribute('data-n3-tip-body'));
+        await expect(page.locator('[data-n3-tip-open="true"]')).toHaveCount(1);
+        await page.keyboard.press('Escape');
+        await expect(tip).toBeHidden();
+      }
+    }
     await expect(page.locator('.n3-impact .churn-metric dd')).toHaveText(['−0,0172','−2,14','+8']);
     for(const metric of await page.locator('.n3-impact .churn-metric dd').all())await expect(metric).toHaveCSS('color','rgb(245, 245, 245)');
     await expect(page.locator('.churn-run-check')).toBeVisible();

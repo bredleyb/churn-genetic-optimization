@@ -414,17 +414,41 @@ export default function () {
     tipMode = "";
     tip.hidden = true;
   };
+  const refreshTip = () => {
+    if (!tipAnchor) return;
+    tip.dataset.kind = tipAnchor.dataset.n3Tip;
+    tip.dataset.variant = tipAnchor.closest(".churn-chromosome,.n3-impact") ? "summary" : "default";
+    const title = tipAnchor.dataset.n3TipTitle || "", body = tipAnchor.dataset.n3TipBody || "";
+    // Evitar mutation loop ao reposicionar durante os reruns.
+    if (tipTitle.textContent !== title) tipTitle.textContent = title;
+    if (tipBody.textContent !== body) tipBody.textContent = body;
+  };
   const placeTip = () => {
     if (!tipAnchor) return;
-    if (!tipAnchor.isConnected || !tipAnchor.getClientRects().length) { closeTip(); return; }
+    if (!tipAnchor.isConnected || !tipAnchor.hasAttribute("data-n3-tip") ||
+        !tipAnchor.getClientRects().length) { closeTip(); return; }
     const r = tipAnchor.getBoundingClientRect();
-    const clipping = tipAnchor.closest('[role="tabpanel"]')?.getBoundingClientRect();
-    const top = Math.max(0, clipping?.top ?? 0), bottom = Math.min(innerHeight, clipping?.bottom ?? innerHeight);
-    if (r.bottom <= top || r.top >= bottom || r.right <= 0 || r.left >= innerWidth) { closeTip(); return; }
+    let top = 0, bottom = innerHeight, left = 0, right = innerWidth;
+    for(let node = tipAnchor.parentElement; node && node !== document.body; node = node.parentElement) {
+      const style = getComputedStyle(node), bounds = node.getBoundingClientRect();
+      if (["auto","scroll","hidden","clip"].includes(style.overflowY)) {
+        top = Math.max(top,bounds.top); bottom = Math.min(bottom,bounds.bottom);
+      }
+      if (["auto","scroll","hidden","clip"].includes(style.overflowX)) {
+        left = Math.max(left,bounds.left); right = Math.min(right,bounds.right);
+      }
+    }
+    if (r.bottom <= top || r.top >= bottom || r.right <= left || r.left >= right) { closeTip(); return; }
+    refreshTip();
     const w = tip.offsetWidth, h = tip.offsetHeight;
     const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + (r.width-w)/2));
-    const preferred = r.bottom + 6 + h <= innerHeight-8 ? r.bottom + 6 : r.top-h-6;
+    const above = r.top-h-6, below = r.bottom+6;
+    const preferAbove = !!tipAnchor.closest(".churn-chromosome,.n3-impact");
+    const fitsAbove = above >= 8, fitsBelow = below+h <= innerHeight-8;
+    const preferred = (preferAbove && fitsAbove) || !fitsBelow && fitsAbove ? above :
+      fitsBelow ? below : (r.top > innerHeight-r.bottom ? above : below);
     const y = Math.max(8, Math.min(innerHeight - h - 8, preferred));
+    tip.dataset.placement = y+h <= r.top ? "above" : y >= r.bottom ? "below" : "clamped";
     tip.style.left = x + "px";
     tip.style.top = y + "px";
   };
@@ -435,9 +459,7 @@ export default function () {
     tipAnchor = anchor;
     tipMode = mode;
     tipPinned = mode === "click";
-    tip.dataset.kind = anchor.dataset.n3Tip;
-    tipTitle.textContent = anchor.dataset.n3TipTitle || "";
-    tipBody.textContent = anchor.dataset.n3TipBody || "";
+    refreshTip();
     anchor.setAttribute("data-n3-tip-open","true");
     const ids = new Set((anchor.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
     ids.add(tip.id);
@@ -464,7 +486,8 @@ export default function () {
   };
   const onTipFocus = event => {
     const anchor = findTip(event.target);
-    if (anchor) openTip(anchor, "focus");
+    if (anchor && anchor !== tipAnchor) openTip(anchor, "focus");
+    else if (anchor && !tipPinned) { tipMode = "focus"; cancelTipClose(); }
     else if (tipAnchor && !tip.contains(event.target)) closeTip();
   };
   const onTipBlur = event => {
