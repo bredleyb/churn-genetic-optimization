@@ -1,0 +1,42 @@
+import {test,expect} from '@playwright/test';
+import {openClient,measure,near,screenshot,ensureNoException} from './client.helpers.mjs';
+
+for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,height:1024},{width:390,height:844},{width:320,height:720}]){
+  test('I79 métricas conforme Figma '+size.width,async({page},info)=>{
+    await openClient(page,size);
+    const tabs=page.locator('.st-key-dashboard-prediction-tabs');
+    await tabs.getByRole('tab',{name:'Métricas',exact:true}).click();
+    const root=page.locator('.n3-metrics');
+    await root.locator('.n3-metrics-header').scrollIntoViewIfNeeded();
+    const desktop=size.width>=1366,r=await measure(root);
+    const testGroup=root.locator('.n3-metrics-test'),cv=root.locator('.n3-metrics-cv'),matrix=root.locator('.n3-metrics-matrix');
+    const groups=await Promise.all([testGroup,cv,matrix].map(measure));
+    const summary=await measure(root.locator('.n3-metrics-summary'));
+    await info.attach('I79-geometria-'+size.width,{body:JSON.stringify({root:r,groups,summary},null,2),contentType:'application/json'});
+    near(r.width,({1366:932,1024:590,768:712,390:334,320:280})[size.width],'largura',2);
+    near(groups[0].height,desktop?206:290,'teste reservado',2);
+    near(groups[1].height,desktop?102:size.width===320?133:size.width===390?116:99,'validação cruzada',2);
+    near(groups[2].height,desktop?168:218,'matriz',2);
+    near(groups[1].top-groups[0].bottom,25,'intervalo com divisor',1);
+    near(groups[2].top-groups[1].bottom,25,'intervalo com divisor',1);
+    near(summary.top-groups[2].bottom,25,'intervalo síntese',1);
+    const tables=root.locator('.n3-metrics-table');
+    await expect(tables).toHaveCount(3);
+    await expect(tables.locator('tbody td')).toHaveText(Array(20).fill('—'));
+    for(const table of await tables.all()){
+      const first=table.locator('tbody tr').first(),cells=await first.locator('td').all();
+      near((await measure(cells[0])).width,desktop?220:78,'coluna referência',1);
+      near((await measure(cells[1])).width,desktop?220:92,'coluna genética',1);
+      await expect(cells[0]).toHaveCSS('font-size','16px');
+      await expect(cells[0]).toHaveCSS('text-align','right');
+      await expect(first.locator('th')).toHaveCSS('font-size',desktop?'16px':'14px');
+      expect(await table.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    }
+    await expect(root.locator('.n3-metrics-divider')).toHaveCount(4);
+    await expect(root.locator('.n3-metrics-summary')).toHaveCSS('background-color','rgb(32, 33, 36)');
+    await screenshot(page,info,'I79-inicial-'+size.width);
+    await root.locator('.n3-metrics-summary').scrollIntoViewIfNeeded();
+    await screenshot(page,info,'I79-sintese-'+size.width);
+    await ensureNoException(page);
+  });
+}

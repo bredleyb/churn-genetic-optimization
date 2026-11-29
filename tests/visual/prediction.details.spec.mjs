@@ -65,6 +65,7 @@ test('PR-T02 execução real, métricas, log integral UTF-8 e histórico', async
   await tabs.getByRole('tab',{name:'Métricas',exact:true}).click();
   const rows=page.locator('.n3-metrics-table tbody tr');
   await expect(rows).toHaveCount(10);
+  await expect(rows.locator('td')).toHaveText(['0,6040','0,5869','65,72%','64,63%','55,88%','53,74%','80,55%','79,91%','0,8419','0,8401','0,5952','0,6059','926','925','109','110','165','173','209','201']);
   await expect(rows.filter({hasText:'Falsos negativos'}).locator('td')).toHaveText(['165','173']);
   await expect(rows.filter({hasText:'F1 médio (CV)'}).locator('td')).toHaveText(['0,5952','0,6059']);
   await replaceMonths(page,4);

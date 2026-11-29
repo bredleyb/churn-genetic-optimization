@@ -1653,6 +1653,94 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
     max-height:calc(132px - var(--n3-fit-bottom-cut))!important;
   }
 }
+/* I7.9 — Métricas: 197:288, 334:10804, 334:11057, 334:11310 e 364:54832.
+   Colunas compartilhadas e cabeçalhos semânticos mesmo quando ocultos. */
+.stApp .n3-metrics {
+  display:flex;flex-direction:column;gap:12px;min-width:0;
+  --n3-metric-col-base:220px;--n3-metric-col-gen:220px;
+  --n3-metric-row:34px;--n3-metric-label-size:16px;
+  --n3-metric-section-head:24px;--n3-metric-table-head:24px;
+  --n3-metric-support-line:22px;
+}
+.stApp .n3-metrics-header {
+  background:transparent;border:0;border-radius:0;padding:0;margin:0;
+}
+.stApp .n3-metrics-header h3 {margin:0;font:600 15px/20px var(--n3-font-ui);}
+.stApp .n3-metrics-header p {
+  margin:0;font-size:14px;line-height:var(--n3-metric-support-line);color:var(--n3-muted);
+}
+.n3-metrics-sr-only {
+  position:absolute!important;width:1px!important;height:1px!important;
+  padding:0!important;margin:-1px!important;overflow:hidden!important;
+  clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;
+}
+.n3-metrics-divider {height:1px;flex:none;background:var(--n3-surface-alt);}
+.n3-metrics-group {position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;}
+.stApp .n3-metrics .n3-metrics-section {
+  margin:0;font-size:13px;font-weight:600;line-height:18px;color:var(--n3-muted);
+  min-height:var(--n3-metric-section-head);display:flex;align-items:center;
+}
+.stApp .n3-metrics .n3-metrics-table {
+  box-sizing:border-box;width:100%;max-width:100%;margin:0;padding:0;
+  border:0;border-radius:0;border-collapse:separate;border-spacing:0;
+  table-layout:fixed;background:transparent;font-family:var(--n3-font-ui);
+}
+.n3-metrics-table col.n3-metric-base {width:var(--n3-metric-col-base);}
+.n3-metrics-table col.n3-metric-gen {width:var(--n3-metric-col-gen);}
+.stApp .n3-metrics .n3-metrics-table th,.stApp .n3-metrics .n3-metrics-table td {
+  box-sizing:border-box;background:transparent;border:0;
+  padding:0;vertical-align:middle;line-height:20px;
+  overflow-wrap:normal;word-break:normal;
+}
+.stApp .n3-metrics .n3-metrics-table th:first-child {width:auto;text-align:left;}
+.stApp .n3-metrics .n3-metrics-table thead th {
+  height:var(--n3-metric-table-head);font-size:13px;line-height:18px;
+  font-weight:600;color:var(--n3-muted);text-align:right;
+}
+.stApp .n3-metrics .n3-metrics-table thead th:first-child {text-align:left;}
+.stApp .n3-metrics .n3-metrics-test .n3-metrics-table thead tr th {padding-bottom:8px;height:calc(var(--n3-metric-table-head) + 8px);}
+.stApp .n3-metrics .n3-metrics-table tbody tr {height:var(--n3-metric-row);}
+.stApp .n3-metrics .n3-metrics-table tbody th {
+  font-size:var(--n3-metric-label-size);font-weight:400;color:var(--n3-secondary);padding-right:4px;
+}
+.stApp .n3-metrics .n3-metrics-table tbody td {
+  font-size:16px;font-weight:600;color:var(--n3-text);text-align:right;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.stApp .n3-metrics .n3-metrics-test tbody tr:first-child th,
+.stApp .n3-metrics .n3-metrics-cv tbody th {font-weight:600;color:var(--n3-text);}
+.stApp .n3-metrics .n3-metrics-test tbody tr:not(:last-child) > * {
+  border-bottom:1px solid var(--n3-surface-alt);
+  height:calc(var(--n3-metric-row) + 1px);
+}
+.stApp .n3-metrics .n3-metrics-note {
+  margin:0;font-size:14px;line-height:17px;min-height:28px;color:var(--n3-muted);
+}
+.stApp .n3-metrics .n3-metrics-summary {
+  margin:0;border:0;border-radius:4px;background:var(--n3-elevated);
+  min-height:40px;padding:8px 12px;box-sizing:border-box;
+  display:flex;align-items:center;
+}
+.stApp .n3-metrics .n3-metrics-summary p {
+  margin:0;font-size:15px;line-height:24px;color:var(--n3-secondary);
+}
+@media(max-width:1365px) {
+  .stApp .n3-metrics {
+    --n3-metric-col-base:78px;--n3-metric-col-gen:92px;
+    --n3-metric-row:48px;--n3-metric-label-size:14px;
+    --n3-metric-section-head:18px;--n3-metric-table-head:38px;
+    --n3-metric-support-line:17px;
+  }
+  .stApp .n3-metrics .n3-metrics-note {min-height:17px;}
+  .stApp .n3-metrics .n3-metrics-summary {min-height:33px;}
+  .stApp .n3-metrics .n3-metrics-summary p {line-height:17px;}
+}
+@media(max-width:699px) {
+  .stApp .n3-metrics .n3-metrics-note {min-height:34px;}
+}
+@media(max-width:389px) {
+  .stApp .n3-metrics .n3-metrics-note {min-height:51px;}
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -2242,18 +2330,22 @@ def _render_technical(run: dict | None, *, slot, historical: bool = False,
     folds = GeneticConfig().cv_folds
     test_count = f'{data["test_count"]:,}'.replace(",", ".") if data is not None else "—"
     sections = []
-    for title, rows in metric_sections(data):
+    for index, (title, rows) in enumerate(metric_sections(data)):
+        group = ("test", "cv", "matrix")[index]
         lines = "".join(
             f'<tr><th scope="row">{escape(label)}</th><td>{escape(base)}</td><td>{escape(genetic)}</td></tr>'
             for label, base, genetic in rows
         )
         note = (f'<p class="n3-metrics-note">Fitness: F1 médio em {folds} folds estratificados, '
                 'com penalização pelo número de características.</p>') if title == "Validação cruzada" else ""
+        heading = "" if index == 0 else f'<h4 class="n3-metrics-section">{title}</h4>'
+        header_class = "" if index == 0 else ' class="n3-metrics-sr-only"'
         sections.append(
-            f'<section><h4 class="n3-metrics-section">{title}</h4>'
+            f'<section class="n3-metrics-group n3-metrics-{group}">{heading}'
             f'<table class="n3-metrics-table" aria-label="{title}">'
-            '<thead><tr><th scope="col">Indicador</th><th scope="col">Referência</th>'
-            '<th scope="col">Seleção genética</th></tr></thead>'
+            '<colgroup><col><col class="n3-metric-base"><col class="n3-metric-gen"></colgroup>'
+            f'<thead{header_class}><tr><th scope="col">{title if index == 0 else "Indicador"}</th>'
+            '<th scope="col">Referência</th><th scope="col">Seleção genética</th></tr></thead>'
             f'<tbody>{lines}</tbody></table>{note}</section>'
         )
     summary = "Aguardando avaliação completa."
@@ -2268,12 +2360,15 @@ def _render_technical(run: dict | None, *, slot, historical: bool = False,
         summary = (f'−{reduction}% de características ({data["baseline_count"]} → {data["genetic_count"]}) '
                    f'· {recall} p.p. de recall · {fn_text}.')
     title = "Métricas · execução anterior" if historical else "Avaliação dos modelos"
+    title_class = "" if historical else ' class="n3-metrics-sr-only"'
+    support = (f"Validação cruzada e teste ({test_count} clientes) · Classe positiva: cancelamento"
+               if data is not None else "Validação cruzada e teste · Classe positiva: cancelamento")
+    divider = '<div class="n3-metrics-divider" aria-hidden="true"></div>'
     slot.markdown(
         f'<section class="n3-metrics" aria-label="{title}"><header class="n3-metrics-header">'
-        f'<h3>{title}</h3><p>Validação cruzada: {folds} folds estratificados · '
-        f'Conjunto de teste: {test_count} clientes · Classe positiva: cancelamento.</p></header>'
-        + "".join(sections) +
-        f'<section class="n3-metrics-summary"><h4 class="n3-metrics-section">Resumo</h4><p>{escape(summary)}</p></section></section>',
+        f'<h3{title_class}>{title}</h3><p>{escape(support)}</p></header>'
+        + divider + divider.join(sections) + divider +
+        f'<section class="n3-metrics-summary" aria-label="Síntese"><p>{escape(summary)}</p></section></section>',
         unsafe_allow_html=True,
     )
 
