@@ -1699,7 +1699,16 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 }
 .stApp .n3-metrics .n3-metrics-table thead th:first-child {text-align:left;}
 .stApp .n3-metrics .n3-metrics-test .n3-metrics-table thead tr th {padding-bottom:8px;height:calc(var(--n3-metric-table-head) + 8px);}
-.stApp .n3-metrics .n3-metrics-table tbody tr {height:var(--n3-metric-row);}
+.stApp .n3-metrics .n3-metrics-table tbody tr,
+.stApp .n3-metrics .n3-metrics-table tbody tr > * {height:var(--n3-metric-row);}
+/* Ocultar apenas o texto dos cabeçalhos repetidos. O thead conserva
+   a semântica de tabela, mas suas células não reservam espaço visual. */
+.stApp .n3-metrics .n3-metrics-table .n3-metrics-hidden-head,
+.stApp .n3-metrics .n3-metrics-table .n3-metrics-hidden-head tr,
+.stApp .n3-metrics .n3-metrics-table .n3-metrics-hidden-head th {
+  height:0!important;min-height:0!important;padding:0!important;border:0!important;
+  line-height:0!important;font-size:0!important;
+}
 .stApp .n3-metrics .n3-metrics-table tbody th {
   font-size:var(--n3-metric-label-size);font-weight:400;color:var(--n3-secondary);padding-right:4px;
 }
@@ -2339,13 +2348,18 @@ def _render_technical(run: dict | None, *, slot, historical: bool = False,
         note = (f'<p class="n3-metrics-note">Fitness: F1 médio em {folds} folds estratificados, '
                 'com penalização pelo número de características.</p>') if title == "Validação cruzada" else ""
         heading = "" if index == 0 else f'<h4 class="n3-metrics-section">{title}</h4>'
-        header_class = "" if index == 0 else ' class="n3-metrics-sr-only"'
+        header_class = "" if index == 0 else ' class="n3-metrics-hidden-head"'
+        header_labels = (title if index == 0 else "Indicador", "Referência", "Seleção genética")
+        headers = "".join(
+            f'<th scope="col">{escape(label)}</th>' if index == 0 else
+            f'<th scope="col"><span class="n3-metrics-sr-only">{escape(label)}</span></th>'
+            for label in header_labels
+        )
         sections.append(
             f'<section class="n3-metrics-group n3-metrics-{group}">{heading}'
             f'<table class="n3-metrics-table" aria-label="{title}">'
             '<colgroup><col><col class="n3-metric-base"><col class="n3-metric-gen"></colgroup>'
-            f'<thead{header_class}><tr><th scope="col">{title if index == 0 else "Indicador"}</th>'
-            '<th scope="col">Referência</th><th scope="col">Seleção genética</th></tr></thead>'
+            f'<thead{header_class}><tr>{headers}</tr></thead>'
             f'<tbody>{lines}</tbody></table>{note}</section>'
         )
     summary = "Aguardando avaliação completa."

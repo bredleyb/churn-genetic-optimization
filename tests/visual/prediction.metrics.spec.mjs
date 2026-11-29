@@ -12,7 +12,13 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
     const testGroup=root.locator('.n3-metrics-test'),cv=root.locator('.n3-metrics-cv'),matrix=root.locator('.n3-metrics-matrix');
     const groups=await Promise.all([testGroup,cv,matrix].map(measure));
     const summary=await measure(root.locator('.n3-metrics-summary'));
-    await info.attach('I79-geometria-'+size.width,{body:JSON.stringify({root:r,groups,summary},null,2),contentType:'application/json'});
+    const tableGeometry=await root.locator('.n3-metrics-table').evaluateAll(tables=>tables.map(t=>({
+      height:t.getBoundingClientRect().height,
+      head:t.tHead.getBoundingClientRect().height,
+      rows:Array.from(t.tBodies[0].rows,tr=>({height:tr.getBoundingClientRect().height,
+        cells:Array.from(tr.cells,c=>({width:c.getBoundingClientRect().width,height:c.getBoundingClientRect().height}))}))
+    })));
+    await info.attach('I79-geometria-'+size.width,{body:JSON.stringify({root:r,groups,summary,tables:tableGeometry},null,2),contentType:'application/json'});
     near(r.width,({1366:932,1024:590,768:712,390:334,320:280})[size.width],'largura',2);
     near(groups[0].height,desktop?206:290,'teste reservado',2);
     near(groups[1].height,desktop?102:size.width===320?133:size.width===390?116:99,'validação cruzada',2);
@@ -23,6 +29,21 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
     const tables=root.locator('.n3-metrics-table');
     await expect(tables).toHaveCount(3);
     await expect(tables.locator('tbody td')).toHaveText(Array(20).fill('—'));
+    near(tableGeometry[0].head,desktop?32:46,'cabeçalho visível',1);
+    near(tableGeometry[1].head,0,'cabeçalho CV sem altura visual',1);
+    near(tableGeometry[2].head,0,'cabeçalho matriz sem altura visual',1);
+    for(const [index,table] of tableGeometry.entries()){
+      for(const [rowIndex,row] of table.rows.entries()){
+        near(row.height,(desktop?34:48)+(index===0&&rowIndex<4?1:0),'altura da linha '+index+'/'+rowIndex,1);
+      }
+    }
+    for(const table of [cv,matrix]){
+      await expect(table.locator('thead th')).toHaveText(['Indicador','Referência','Seleção genética']);
+    }
+    if(desktop){
+      const panel=tabs.getByRole('tabpanel',{name:'Métricas',exact:true});
+      expect(await panel.evaluate(el=>el.scrollHeight-el.clientHeight),'rolagem desnecessária em desktop').toBeLessThanOrEqual(1);
+    }
     for(const table of await tables.all()){
       const first=table.locator('tbody tr').first(),cells=await first.locator('td').all();
       near((await measure(cells[0])).width,desktop?220:78,'coluna referência',1);
