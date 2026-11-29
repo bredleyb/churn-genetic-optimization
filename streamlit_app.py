@@ -1580,6 +1580,79 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 @media(min-width:1024px) and (max-height:767px) {
   .st-key-dashboard-terminal-section {--n3-terminal-height:clamp(250px,calc(100dvh - 175px),613px);}
 }
+/* I7.8-R: viewport útil do notebook, independente da resolução física.
+   Centralizar a máscara Carbon na caixa do botão, sem depender da largura
+   intrínseca dos wrappers de texto/tooltip gerados pelo Streamlit. */
+.st-key-dashboard-monitor-header [data-testid="stDownloadButton"] button::before,
+.st-key-dashboard-terminal-header [data-testid="stDownloadButton"] button::before {
+  position:absolute!important;left:50%!important;top:50%!important;
+  transform:translate(-50%,-50%)!important;margin:0!important;
+  width:20px!important;height:20px!important;pointer-events:none;
+}
+/* Preservar a composição de referência de 768 px e os controles de 42 px.
+   Reduzir apenas espaços verticais em desktops com HUD/barras do navegador. */
+@media (min-width:1024px) and (min-height:700px) and (max-height:767px) {
+  .st-key-dashboard-client {
+    --n3-client-fit-cut:clamp(0px,calc((768px - 100dvh)*.12),5px);
+    row-gap:calc(12px - var(--n3-client-fit-cut)*.5)!important;
+  }
+  .st-key-dashboard-client-fields,
+  .st-key-dashboard-quick-fields,
+  .st-key-dashboard-detail-tabs [class*="st-key-dashboard-detail-fields-"] {
+    row-gap:calc(10px - var(--n3-client-fit-cut))!important;
+  }
+  .st-key-dashboard-client [data-testid="stWidgetLabel"] {
+    margin-bottom:calc(6px - var(--n3-client-fit-cut)*.4)!important;
+  }
+  .st-key-dashboard-detail-tabs [role="tabpanel"] {
+    padding-top:calc(16px - var(--n3-client-fit-cut))!important;
+  }
+  .st-key-dashboard-client-footer {
+    padding-top:calc(8px - var(--n3-client-fit-cut)*.5)!important;
+  }
+}
+/* Painel em três colunas: absorver o déficit de altura sem zoom global.
+   Os eixos conservam cinco rótulos e os genes/ações mantêm suas dimensões.
+   Abaixo de 700 px, ou em desktop compacto, permanece rolagem nativa. */
+@media (min-width:1366px) and (min-height:700px) and (max-height:767px) {
+  .st-key-dashboard-prediction-panel {
+    --n3-fit-deficit:calc(770px - 100dvh);
+    --n3-fit-chart-cut:min(26px,calc(var(--n3-fit-deficit)*.52));
+    --n3-fit-bottom-cut:min(26px,calc(var(--n3-fit-deficit)*.48));
+    --n3-fit-gap-cut:clamp(0px,calc((var(--n3-fit-deficit) - var(--n3-fit-chart-cut) - var(--n3-fit-bottom-cut))/3),6px);
+    gap:calc(10px - var(--n3-fit-gap-cut))!important;
+  }
+  .st-key-dashboard-analysis-section .churn-chart {
+    height:calc(173px - var(--n3-fit-chart-cut));min-height:calc(173px - var(--n3-fit-chart-cut));
+  }
+  .st-key-dashboard-analysis-section .churn-chart-plot,
+  .churn-chart-plot-main {height:calc(124px - var(--n3-fit-chart-cut));}
+  .churn-chart-axis-y,.churn-chart-svg {height:calc(86.2px - var(--n3-fit-chart-cut));}
+  .churn-chart-axis-x {top:calc(109px - var(--n3-fit-chart-cut));}
+  .st-key-dashboard-selection-section .churn-chromosome,
+  .st-key-dashboard-selection-section .n3-impact {
+    height:calc(210px - var(--n3-fit-bottom-cut));min-height:calc(210px - var(--n3-fit-bottom-cut));
+  }
+  .st-key-dashboard-selection-section .churn-chromosome .churn-bits {
+    top:calc(69px - var(--n3-fit-bottom-cut)*.5);
+  }
+  .churn-chromosome-note {top:calc(169px - var(--n3-fit-bottom-cut));}
+  .n3-impact .churn-metrics {top:calc(76.5px - var(--n3-fit-bottom-cut)*.6);height:calc(65px - var(--n3-fit-bottom-cut)*.35);}
+  .n3-impact .churn-metric {grid-template-rows:24px calc(11px - var(--n3-fit-bottom-cut)*.15) calc(30px - var(--n3-fit-bottom-cut)*.2);}
+  .n3-impact .n3-impact-divider {top:calc(150px - var(--n3-fit-bottom-cut));}
+  .n3-impact .n3-workspace-link {top:calc(160px - var(--n3-fit-bottom-cut));}
+  .st-key-dashboard-selection-section .st-key-dashboard-monitor-section {
+    height:calc(210px - var(--n3-fit-bottom-cut))!important;
+    min-height:calc(210px - var(--n3-fit-bottom-cut))!important;
+    max-height:calc(210px - var(--n3-fit-bottom-cut))!important;
+  }
+  .st-key-dashboard-monitor-section .churn-console,
+  .st-key-dashboard-monitor-section .churn-console-lines {
+    height:calc(132px - var(--n3-fit-bottom-cut))!important;
+    min-height:calc(132px - var(--n3-fit-bottom-cut))!important;
+    max-height:calc(132px - var(--n3-fit-bottom-cut))!important;
+  }
+}
 </style>
 """,
     unsafe_allow_html=True,

@@ -18,10 +18,12 @@ def test_terminal_and_monitor_share_events_but_keep_order(client_app):
     class Slot:
         def __init__(self): self.markup = ""
         def markdown(self, content, **kwargs): self.markup = content
-    slots = {"console": Slot(), "terminal": Slot()}
+    slots = {"console": Slot(), "terminal": Slot(), "terminal_footer": Slot()}
     events = ["primeiro", "último"]
-    app._render_logs(events, slots, historical=True, message="Execução anterior")
+    app._render_logs(events, slots, historical=True, message="Execução anterior", status="stale")
     assert slots["console"].markup.index("último") < slots["console"].markup.index("primeiro")
     assert slots["terminal"].markup.index("primeiro") < slots["terminal"].markup.index("último")
-    assert "Última execução" in slots["terminal"].markup
+    assert "Histórico da última execução válida" in slots["terminal_footer"].markup
+    assert ".log (UTF-8)" in slots["terminal_footer"].markup
+    assert "Execução anterior" in slots["console"].markup
     assert events == ["primeiro", "último"]
