@@ -1676,9 +1676,15 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 }
 .n3-metrics-divider {height:1px;flex:none;background:var(--n3-surface-alt);}
 .n3-metrics-group {position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;}
+/* Os h4 nativos do Markdown recebem padding vertical do Streamlit.
+   A caixa de 42 px observada no Chromium inclui esse espaço extra. */
 .stApp .n3-metrics .n3-metrics-section {
-  margin:0;font-size:13px;font-weight:600;line-height:18px;color:var(--n3-muted);
-  min-height:var(--n3-metric-section-head);display:flex;align-items:center;
+  box-sizing:border-box!important;padding:0!important;margin:0!important;
+  font-size:13px!important;font-weight:600!important;line-height:18px!important;color:var(--n3-muted);
+  height:var(--n3-metric-section-head)!important;
+  min-height:var(--n3-metric-section-head)!important;
+  max-height:var(--n3-metric-section-head)!important;
+  flex:none;display:flex;align-items:center;
 }
 .stApp .n3-metrics .n3-metrics-table {
   box-sizing:border-box;width:100%;max-width:100%;margin:0;padding:0;

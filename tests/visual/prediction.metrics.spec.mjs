@@ -18,7 +18,18 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
       rows:Array.from(t.tBodies[0].rows,tr=>({height:tr.getBoundingClientRect().height,
         cells:Array.from(tr.cells,c=>({width:c.getBoundingClientRect().width,height:c.getBoundingClientRect().height}))}))
     })));
-    await info.attach('I79-geometria-'+size.width,{body:JSON.stringify({root:r,groups,summary,tables:tableGeometry},null,2),contentType:'application/json'});
+    const headings=await root.locator('.n3-metrics-group > h4').evaluateAll(nodes=>nodes.map(el=>{
+      const s=getComputedStyle(el);
+      return {text:el.textContent,height:el.getBoundingClientRect().height,paddingTop:s.paddingTop,paddingBottom:s.paddingBottom,boxSizing:s.boxSizing,lineHeight:s.lineHeight};
+    }));
+    await info.attach('I79-geometria-'+size.width,{body:JSON.stringify({root:r,groups,summary,tables:tableGeometry,headings},null,2),contentType:'application/json'});
+    expect(headings).toHaveLength(2);
+    for(const heading of headings){
+      near(heading.height,desktop?24:18,'altura do título '+heading.text,1);
+      expect(heading.paddingTop).toBe('0px');
+      expect(heading.paddingBottom).toBe('0px');
+      expect(heading.lineHeight).toBe('18px');
+    }
     near(r.width,({1366:932,1024:590,768:712,390:334,320:280})[size.width],'largura',2);
     near(groups[0].height,desktop?206:290,'teste reservado',2);
     near(groups[1].height,desktop?102:size.width===320?133:size.width===390?116:99,'validação cruzada',2);
