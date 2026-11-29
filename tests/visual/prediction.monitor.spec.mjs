@@ -29,6 +29,8 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
     await expect(card).toHaveCSS('background-color','rgb(14, 16, 19)');
     await expect(card).toHaveCSS('border-color','rgb(40, 42, 45)');
     await expect(console).toHaveCSS('background-color','rgb(23, 24, 27)');
+    await expect(console).toHaveCSS('border-color','rgb(56, 58, 62)');
+    await expect(console).toHaveCSS('border-bottom-width','1px');
     await expect(console).toHaveCSS('font-size','11px');
     await expect(console).toHaveCSS('line-height','14px');
     await expect(console).toHaveAttribute('data-n3-log-count','0');

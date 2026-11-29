@@ -57,3 +57,31 @@ test('PR-G02 segundo exemplo real: permanência, métricas e terminal',async({pa
   await screenshot(page,info,'PR-G02-permanencia-390-impacto');
   await ensureNoException(page);
 });
+
+
+// I7.13: a caixa geométrica não basta se um ancestral recortar a borda.
+for(const size of [{width:1366,height:768},{width:1536,height:720},{width:1920,height:930}]){
+  test('I713 contornos inferiores integralmente visíveis '+size.width+'x'+size.height,async({page},info)=>{
+    await openClient(page,size);
+    const panel=page.locator('.st-key-dashboard-workspace').getByRole('tabpanel',{name:'Painel',exact:true});
+    const cards=panel.locator('.churn-chromosome,.n3-impact,.st-key-dashboard-monitor-section');
+    const evidence=await cards.evaluateAll(nodes=>nodes.map(el=>{
+      const r=el.getBoundingClientRect(),clips=[];
+      for(let n=el.parentElement;n&&n.closest('.st-key-dashboard-workspace');n=n.parentElement){
+        const b=n.getBoundingClientRect(),s=getComputedStyle(n);
+        if(['hidden','auto','scroll','clip'].includes(s.overflowY)&&b.height>0)clips.push({name:n.dataset.testid||n.className.toString(),bottom:b.bottom});
+      }
+      return {name:el.className.toString(),bottom:r.bottom,clips};
+    }));
+    await info.attach('I713-contornos-'+size.width+'x'+size.height,{body:JSON.stringify(evidence,null,2),contentType:'application/json'});
+    await screenshot(page,info,'I713-painel-'+size.width+'x'+size.height);
+    expect(evidence).toHaveLength(3);
+    for(const card of evidence){
+      for(const clip of card.clips)expect(card.bottom,card.name+' recortado por '+clip.name).toBeLessThanOrEqual(clip.bottom+0.1);
+      expect(card.bottom).toBeLessThanOrEqual(size.height-24+0.1);
+    }
+    await expect(panel).toBeVisible();
+    expect(await panel.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
+    await ensureNoException(page);
+  });
+}

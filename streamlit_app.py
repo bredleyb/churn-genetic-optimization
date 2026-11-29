@@ -1861,6 +1861,26 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
     gap:clamp(10px,calc(16px - var(--n3-textual-deficit)/12),16px);
   }
 }
+/* I7.13 — manter o contorno inferior inteiro na composição de desktop.
+   A margem de 12 px inclui o contorno externo de 1 px. O grupo das abas
+   deve usar a altura disponível, como em Métricas e Metodologia. */
+@media(min-width:1024px) {
+  .st-key-dashboard-workspace:has([role="tabpanel"] .st-key-dashboard-prediction-panel) {
+    padding-bottom:11px!important;
+  }
+  .st-key-dashboard-prediction-tabs [data-testid="stTabs"] > [data-orientation="horizontal"]:has(> [role="tabpanel"] .st-key-dashboard-prediction-panel) {
+    flex:1 1 auto!important;min-height:0!important;height:100%!important;overflow:hidden!important;
+  }
+  .st-key-dashboard-prediction-tabs [role="tabpanel"]:has(.st-key-dashboard-prediction-panel) {
+    box-sizing:border-box!important;flex:1 1 auto!important;min-height:0!important;
+  }
+}
+.st-key-dashboard-monitor-section [data-testid="stMarkdownContainer"]:has(.churn-console) {
+  margin:0!important;padding:0!important;
+}
+.st-key-dashboard-monitor-section .churn-console-lines {
+  border:1px solid var(--n3-line);padding:8px 9px;
+}
 </style>
 """,
     unsafe_allow_html=True,
