@@ -16,7 +16,7 @@ for (const viewport of [{width:1366,height:768},{width:390,height:900}]) {
     await replaceMonths(page,4);
     await expect(nav.getByRole('tab',{name:'Metodologia',exact:true})).toHaveAttribute('aria-selected','true');
     await nav.getByRole('tab',{name:'Painel',exact:true}).click();
-    await page.getByRole('link',{name:'Ver métricas',exact:true}).click();
+    await page.getByRole('link',{name:'Ver métricas completas',exact:true}).click();
     await expect(nav.getByRole('tab',{name:'Métricas',exact:true})).toHaveAttribute('aria-selected','true');
     await expect(action(page)).toHaveText('Calcular previsão');
     await ensureNoException(page);

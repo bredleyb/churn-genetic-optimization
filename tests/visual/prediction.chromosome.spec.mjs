@@ -25,6 +25,7 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
     near((first.left+last.right)/2,r.cx,'centralização primeira linha',1);
     near((second.left+end.right)/2,r.cx,'centralização segunda linha',1);
     near(legend.top-r.top,170,'legenda',1);
+    await expect(card.locator('h3')).toHaveText('Subconjunto indisponível');
     await expect(rows.first().locator('.churn-bit')).toHaveCount(10);
     await expect(rows.last().locator('.churn-bit')).toHaveCount(9);
     await expect(card.locator('.churn-bit.is-unavailable')).toHaveCount(19);

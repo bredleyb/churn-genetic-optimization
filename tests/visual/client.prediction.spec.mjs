@@ -159,7 +159,8 @@ test('CL-B03 integração real: cálculo, conclusão, legenda e dados alterados'
     await expect(page.getByRole('tooltip')).toContainText('Geração 1');
     await expect(page.getByRole('tooltip')).toContainText('Fitness:');
     await page.keyboard.press('Escape');
-    await expect(page.locator('.n3-impact')).toContainText('+8');
+    await expect(page.locator('.n3-impact .churn-metric dd')).toHaveText(['−0,0172','−2,14','+8']);
+    for(const metric of await page.locator('.n3-impact .churn-metric dd').all())await expect(metric).toHaveCSS('color','rgb(245, 245, 245)');
     await expect(page.locator('.churn-run-check')).toBeVisible();
     await page.evaluate(()=>window.getSelection()?.removeAllRanges());
     await screenshot(page,info,'CL-B03-concluido');

@@ -1383,6 +1383,50 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   .st-key-dashboard-selection-section .churn-chromosome .churn-bit {flex-basis:calc((100% - 18px)/10);}
   .churn-chromosome-note {gap:clamp(4px,4vw,18px);}
 }
+/* I7.6 — Impacto da seleção (4:2, 5:182 e variantes compactas).
+   Valores acima dos rótulos; diferenças mantidas na escala original. */
+.st-key-dashboard-selection-section .n3-impact {
+  position:relative;box-sizing:border-box;height:210px;min-height:210px;
+  background:var(--n3-surface);border:1px solid var(--n3-surface-alt);
+  border-radius:6px;padding:0;
+}
+.st-key-dashboard-selection-section .n3-impact .churn-section-top {
+  position:absolute;top:14px;left:19px;right:19px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;
+  gap:4px;height:24px;min-height:24px;margin:0;
+}
+.st-key-dashboard-selection-section .n3-impact .churn-section-top h3 {
+  font-size:15px!important;line-height:20px!important;font-weight:600;min-width:0;
+}
+.n3-impact .n3-info-trigger {margin-left:0;margin-right:-3px;color:var(--n3-muted);}
+.n3-impact .churn-metrics {
+  position:absolute;top:76.5px;left:19px;right:19px;height:65px;
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0;
+}
+.n3-impact .churn-metric {
+  display:grid;grid-template-rows:24px 11px 30px;min-width:0;text-align:center;
+}
+.n3-impact .churn-metric dd {
+  grid-row:1;grid-column:1;margin:0;font-size:20px;font-weight:600;line-height:24px;
+  white-space:nowrap;color:var(--n3-text);
+}
+.n3-impact .churn-metric dt {
+  grid-row:3;grid-column:1;font-size:12px;line-height:15px;font-weight:400;
+  color:var(--n3-secondary);white-space:normal;
+}
+.n3-impact .n3-impact-divider {
+  position:absolute;top:150px;left:19px;right:19px;height:1px;background:var(--n3-surface-alt);
+}
+.n3-impact .n3-workspace-link {
+  position:absolute;top:160px;left:19px;right:19px;height:29px;
+  box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;
+  margin:0;padding:0;border:0;font-size:13px;line-height:18px;font-weight:500;
+  color:var(--n3-muted)!important;text-decoration:none;gap:8px;
+}
+.n3-impact .n3-workspace-link svg {
+  flex:0 0 16px;width:16px;height:16px;transform:rotate(-90deg);
+}
+.n3-impact .n3-workspace-link:hover {color:var(--n3-text)!important;text-decoration:underline;}
 </style>
 """,
     unsafe_allow_html=True,
@@ -1923,25 +1967,21 @@ def _history_chart(history: list[dict], *, slot, historical: bool = False) -> No
 def _render_impact(run: dict | None, *, slot, historical: bool = False) -> None:
     values = impact_values(run["summary"] if run is not None else None)
     rows = []
-    for key, label, decimals, unit in (("f1", "ΔF1", 4, ""),
-                                        ("recall_pp", "ΔRecall", 2, " pp"),
-                                        ("fn", "ΔFN", 0, "")):
+    for key, label, decimals in (("f1", "Δ F1-score", 4),
+                                  ("recall_pp", "Δ Recall (p.p.)", 2),
+                                  ("fn", "Δ Falsos neg.", 0)):
         value = values[key]
-        if value is None:
-            display, semantic = "—", ""
-        else:
-            display = f"{value:+.{decimals}f}".replace(".", ",") + unit
-            beneficial = value < 0 if key == "fn" else value > 0
-            semantic = "" if value == 0 else ("is-positive" if beneficial else "is-negative")
-        rows.append(f'<div class="churn-metric"><dt>{label}</dt><dd class="{semantic}">{display}</dd></div>')
+        display = "—" if value is None else f"{value:+.{decimals}f}".replace(".", ",").replace("-", "−")
+        rows.append(f'<div class="churn-metric"><dt>{label}</dt><dd>{display}</dd></div>')
     title = "Impacto · execução anterior" if historical else "Impacto da seleção"
     slot.markdown(
-        f'<section class="n3-impact" aria-label="{title}"><div class="churn-section-top"><h3>{title}'
-        + _info_tooltip("Impacto da seleção", "Diferenças entre seleção genética e referência no teste reservado. ΔF1 e ΔRecall negativos indicam pior desempenho; ΔFN positivo indica mais cancelamentos não identificados. Reduzir características não garante ganho preditivo.")
-        + '</h3></div>'
+        f'<section class="n3-impact" aria-label="{title}"><div class="churn-section-top"><h3>{title}</h3>'
+        + _info_tooltip("Impacto da seleção", "Genético − referência, no mesmo conjunto de teste reservado. Δ F1-score e Δ Recall (p.p.) negativos indicam pior desempenho; Δ Falsos neg. positivo indica mais cancelamentos não identificados. Reduzir características não garante ganho preditivo.")
+        + '</div>'
         f'<dl class="churn-metrics">{"".join(rows)}</dl>'
-        '<div class="churn-technical-note">Genético − referência · teste reservado</div>'
-        '<a class="n3-workspace-link" href="#n3-workspace-metrics" data-n3-prediction-tab="Métricas">Ver métricas</a></section>',
+        '<div class="n3-impact-divider" aria-hidden="true"></div>'
+        '<a class="n3-workspace-link" href="#n3-workspace-metrics" data-n3-prediction-tab="Métricas">Ver métricas completas'
+        + carbon_icon("chevron--down") + '</a></section>',
         unsafe_allow_html=True,
     )
 
@@ -2042,7 +2082,7 @@ def _render_idle(slots: dict, *, status: str = "idle") -> None:
                if status == "invalid" else "Aguardando início da execução.")
     _render_logs([], slots, message=message)
     _render_downloads([], slots, enabled=False)
-    _render_chromosome(None, "Aguardando avaliação", slot=slots["chromosome"])
+    _render_chromosome(None, "Subconjunto indisponível", slot=slots["chromosome"])
     _history_chart([], slot=slots["chart"])
     _render_metrics(None, slots)
 
@@ -2077,7 +2117,7 @@ def _execute_full_workflow(customer: dict, slots: dict) -> None:
     history = attempt["history"]
     _render_prediction_comparison(None, "running", slot=slots["comparison"])
     _render_status("running", attempt, slot=slots["status"], phase="Preparando os dados")
-    _render_chromosome(None, "Aguardando avaliação",
+    _render_chromosome(None, "Subconjunto indisponível",
                        slot=slots["chromosome"])
     _history_chart([], slot=slots["chart"])
     _render_metrics(None, slots)
