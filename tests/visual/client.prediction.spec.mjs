@@ -94,6 +94,8 @@ test('CL-B03 integração real: cálculo, conclusão, legenda e dados alterados'
     await expect(page.locator('.churn-workspace-heading[data-run-state="running"]'))
       .toBeVisible({timeout:30000});
     await expect(button).toContainText('Calculando');
+    await expect(page.locator('.churn-workspace-heading')).toHaveText('Previsão');
+    await expect(page.locator('.churn-workspace-heading .churn-run-icon')).toHaveCount(0);
     await expect(client(page)).toHaveAttribute('data-n3-interaction-locked','true');
     await expect(client(page)).toHaveJSProperty('inert',true);
     // Mesmo com clique e digitação durante o treino, o formulário não muda
@@ -179,7 +181,9 @@ test('CL-B03 integração real: cálculo, conclusão, legenda e dados alterados'
     }
     await expect(page.locator('.n3-impact .churn-metric dd')).toHaveText(['−0,0172','−2,14','+8']);
     for(const metric of await page.locator('.n3-impact .churn-metric dd').all())await expect(metric).toHaveCSS('color','rgb(245, 245, 245)');
-    await expect(page.locator('.churn-run-check')).toBeVisible();
+    await expect(page.locator('.churn-workspace-heading')).toHaveText('Previsão');
+    await expect(page.locator('.churn-workspace-heading .churn-run-icon')).toHaveCount(0);
+    await expect(page.locator('.n3-status-icon svg')).toHaveCount(1);
     await page.evaluate(()=>window.getSelection()?.removeAllRanges());
     await screenshot(page,info,'CL-B03-concluido');
 

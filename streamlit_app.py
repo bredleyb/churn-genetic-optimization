@@ -781,35 +781,6 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   position:relative;display:flex;align-items:center;justify-content:center;
   width:100%;height:20px;min-height:20px;margin:0;
 }
-.churn-run-icon {
-  position:absolute;right:0;top:0;
-  display:inline-flex;align-items:center;justify-content:center;
-  width:20px;height:20px;color:var(--n3-text);
-}
-.churn-run-spinner::before {
-  content:"";display:block;width:16px;height:16px;box-sizing:border-box;
-  border:2px solid var(--n3-secondary);border-right-color:transparent;
-  border-radius:50%;animation:n3-run-spin .75s linear infinite;
-}
-.churn-run-check {
-  border:2px solid var(--n3-text);border-radius:50%;
-  width:20px;height:20px;box-sizing:border-box;
-  animation:n3-check-in .2s ease-out both;
-}
-.churn-run-check::before {
-  content:"";position:absolute;left:5px;top:2px;
-  width:5px;height:9px;box-sizing:border-box;
-  border-right:2px solid var(--n3-text);border-bottom:2px solid var(--n3-text);
-  transform:rotate(45deg);
-}
-.churn-run-error::before {
-  content:"×";font-size:21px;font-weight:600;color:var(--n3-negative);line-height:1;
-}
-@keyframes n3-run-spin {to {transform:rotate(360deg);}}
-@keyframes n3-check-in {from {opacity:0;transform:scale(.6);}to {opacity:1;transform:scale(1);}}
-@media(prefers-reduced-motion:reduce) {
-  .churn-run-spinner::before,.churn-run-check::before {animation:none!important;}
-}
 .churn-comparison .churn-state {
   font-size:13px;margin:0 0 6px;text-align:right;color:var(--n3-muted);
 }
@@ -2118,24 +2089,14 @@ def _format_probability(entry: dict) -> tuple[str, str, str]:
 
 
 def _render_workspace_heading(status: str, *, slot) -> None:
-    """Indicador discreto: sem estado na espera, animação na busca e check final."""
-    variants = {
-        "running": ("churn-run-spinner", "Executando previsão"),
-        "complete": ("churn-run-check", "Previsão concluída"),
-        "error": ("churn-run-error", "Execução interrompida"),
-    }
-    if status in variants:
-        css_class, description = variants[status]
-        indicator = (
-            f'<span class="churn-run-icon {css_class}" role="status" '
-            f'aria-label="{description}"></span>'
-        )
-    else:
-        indicator = ""
+    """Cabeçalho sem indicador duplicado; o Status comunica o resultado.
+    
+    data-run-state preserva o contrato interno de bloqueio e sincronização.
+    """
     slot.markdown(
         f'<header class="churn-workspace-heading" data-run-state="{status}">'
         '<div class="churn-panel-heading" role="heading" aria-level="2">Previsão</div>'
-        f'{indicator}</header>',
+        '</header>',
         unsafe_allow_html=True,
     )
 

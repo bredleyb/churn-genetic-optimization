@@ -102,20 +102,18 @@ def test_changes_mark_completed_run_stale_until_next_calculation(client_app):
     assert app._prediction_button_label() == "Calcular previsão"
 
 
-def test_running_indicator_is_independent_from_form_button(client_app):
+def test_workspace_heading_preserves_state_without_duplicate_indicator(client_app):
     app, ui = client_app
     class Slot:
         def __init__(self): self.markup = ""
         def markdown(self, content, **kwargs): self.markup = content
     slot = Slot()
-    app._render_workspace_heading("running", slot=slot)
-    assert "churn-run-spinner" in slot.markup
-    assert "Executando previsão" in slot.markup
-    app._render_workspace_heading("complete", slot=slot)
-    assert "churn-run-check" in slot.markup
-    assert "Previsão concluída" in slot.markup
-    app._render_workspace_heading("error", slot=slot)
-    assert "Execução interrompida" in slot.markup
+    for state in ("idle", "running", "complete", "stale", "invalid", "error"):
+        app._render_workspace_heading(state, slot=slot)
+        assert f'data-run-state="{state}"' in slot.markup
+        assert ">Previsão</div></header>" in slot.markup
+        assert "churn-run-" not in slot.markup
+        assert 'role="status"' not in slot.markup
 
 
 def test_client_scroll_observer_is_visual_only(client_app):

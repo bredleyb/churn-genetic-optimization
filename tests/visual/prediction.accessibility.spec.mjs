@@ -81,3 +81,24 @@ for (const width of [1366,1024,390,320]) {
     await ensureNoException(page);
   });
 }
+
+
+test('I711 tooltip fecha quando o alvo sai da área visível',async({page},info)=>{
+  await openClient(page,{width:1024,height:768});
+  const panel=page.locator('.st-key-dashboard-prediction-tabs').getByRole('tabpanel',{name:'Painel',exact:true});
+  const trigger=panel.getByRole('button',{name:'Informações: Referência',exact:true});
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  const tip=page.getByRole('tooltip');
+  await expect(tip).toBeVisible();
+  await panel.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+  await expect(tip).toBeHidden();
+  await expect(trigger).not.toHaveAttribute('aria-describedby','n3-workspace-tooltip');
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.click();
+  await expect(tip).toBeVisible();
+  await screenshot(page,info,'I711-tooltip-restaurado');
+  await page.locator('.st-key-dashboard-prediction-tabs').getByRole('tab',{name:'Terminal',exact:true}).click();
+  await expect(tip).toBeHidden();
+  await ensureNoException(page);
+});

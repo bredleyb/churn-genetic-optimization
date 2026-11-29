@@ -399,11 +399,22 @@ export default function () {
   tip.append(tipTitle, tipBody);
   document.body.append(tip);
   let tipAnchor = null, tipTimer = 0, tipPinned = false, tipMode = "";
+  // O Chromium calcula interseções considerando o containing block real,
+  // scrollports e recortes efetivos; wrappers de layout não são sempre clips.
+  const tipVisibility = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === tipAnchor && !entry.isIntersecting) {
+        closeTip();
+        break;
+      }
+    }
+  }, {threshold:0});
   const findTip = target => target instanceof Element ? target.closest("[data-n3-tip]") : null;
   const cancelTipClose = () => { if (tipTimer) clearTimeout(tipTimer); tipTimer = 0; };
   const closeTip = () => {
     cancelTipClose();
     if (tipAnchor) {
+      tipVisibility.unobserve(tipAnchor);
       tipAnchor.removeAttribute("data-n3-tip-open");
       const ids = (tipAnchor.getAttribute("aria-describedby") || "").split(/\s+/).filter(x => x && x !== tip.id);
       if (ids.length) tipAnchor.setAttribute("aria-describedby", ids.join(" "));
@@ -428,17 +439,9 @@ export default function () {
     if (!tipAnchor.isConnected || !tipAnchor.hasAttribute("data-n3-tip") ||
         !tipAnchor.getClientRects().length) { closeTip(); return; }
     const r = tipAnchor.getBoundingClientRect();
-    let top = 0, bottom = innerHeight, left = 0, right = innerWidth;
-    for(let node = tipAnchor.parentElement; node && node !== document.body; node = node.parentElement) {
-      const style = getComputedStyle(node), bounds = node.getBoundingClientRect();
-      if (["auto","scroll","hidden","clip"].includes(style.overflowY)) {
-        top = Math.max(top,bounds.top); bottom = Math.min(bottom,bounds.bottom);
-      }
-      if (["auto","scroll","hidden","clip"].includes(style.overflowX)) {
-        left = Math.max(left,bounds.left); right = Math.min(right,bounds.right);
-      }
+    if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) {
+      closeTip(); return;
     }
-    if (r.bottom <= top || r.top >= bottom || r.right <= left || r.left >= right) { closeTip(); return; }
     refreshTip();
     const w = tip.offsetWidth, h = tip.offsetHeight;
     const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + (r.width-w)/2));
@@ -455,8 +458,11 @@ export default function () {
   const openTip = (anchor, mode) => {
     if (!anchor) return;
     cancelTipClose();
-    if (tipAnchor !== anchor) closeTip();
-    tipAnchor = anchor;
+    if (tipAnchor !== anchor) {
+      closeTip();
+      tipAnchor = anchor;
+      tipVisibility.observe(anchor);
+    }
     tipMode = mode;
     tipPinned = mode === "click";
     refreshTip();
@@ -604,6 +610,7 @@ export default function () {
     if (locatorFrame) cancelAnimationFrame(locatorFrame);
     structure.disconnect();
     closeTip();
+    tipVisibility.disconnect();
     tip.remove();
     for (const [input, saved] of markedFields) restoreMark(input, saved);
     setNumberStepperHover(null);
