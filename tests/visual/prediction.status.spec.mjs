@@ -18,7 +18,15 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
     near(icon.top-r.top,size.width>=1366?24:size.width>=700?23:15,'posição vertical do ícone',2);
     near(bar.top-r.top,size.width>=1366?59:size.width>=700?60:122,'posição dos segmentos',2);
     near(bar.height,10,'altura segmentos',1);
-    near(subset.top-r.top,size.width>=1366?16:size.width>=700?93:147,'posição dos subconjuntos',4);
+    near(subset.top-r.top,size.width>=1366?16:size.width>=700?93:147,'posição dos subconjuntos',size.width>=1366?1:4);
+    if(size.width>=1366){
+      const features=await measure(status.locator('.n3-status-feature-values'));
+      const subsetLabel=await measure(status.locator('.n3-status-stat').first().locator('.n3-status-note'));
+      const featureLabel=await measure(status.locator('.n3-status-stat').last().locator('.n3-status-note'));
+      near(features.top-r.top,16,'Figma: posição das características',1);
+      near(subsetLabel.top-r.top,48,'Figma: rótulo dos subconjuntos',1);
+      near(featureLabel.top-r.top,48,'Figma: rótulo das características',1);
+    }
     await expect(status).toHaveCSS('background-color','rgb(14, 16, 19)');
     await expect(status).toHaveCSS('border-color','rgb(40, 42, 45)');
     await expect(status.locator('.n3-status-title')).toHaveText('Aguardando');

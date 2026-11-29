@@ -538,6 +538,11 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 .n3-status-number {font-size:22px;font-weight:600;line-height:29px;font-variant-numeric:tabular-nums;color:var(--n3-text);}
 .n3-status-feature-values {display:flex;align-items:center;gap:7px;}
 .n3-status-reduction {font-size:12px;font-weight:500;line-height:18px;color:var(--n3-muted);}
+/* Figma 4:2 / 5:182: valor em y=16, rótulo em y=48.
+   O contorno de 1 px integra a altura externa de 90 px. */
+@media(min-width:1366px) {
+  .n3-status-stat {justify-content:flex-start;padding-top:15px;}
+}
 @media(max-width:1365px) {
   .n3-status {flex-direction:column;height:150px;min-height:150px;}
   .n3-status-primary {flex:0 0 86px;align-items:center;}
