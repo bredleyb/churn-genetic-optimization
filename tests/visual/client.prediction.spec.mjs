@@ -121,7 +121,12 @@ test('CL-B03 integração real: cálculo, conclusão, legenda e dados alterados'
     await expect(page.locator('.churn-comparison .churn-model')).toHaveCount(2);
     await expect(page.locator('.n3-status .n3-status-title')).toHaveText('Cancelamento previsto');
     await expect(page.locator('.n3-status .n3-subset-count')).toHaveText('121');
-    await expect(page.locator('.n3-status .n3-feature-count')).toHaveText('9/19');
+    await expect(page.locator('.n3-status .n3-feature-count')).toHaveText('9');
+    await expect(page.locator('.n3-status .n3-status-reduction')).toHaveText('−52,6%');
+    await expect(page.locator('.n3-status-identity')).toHaveCSS('color','rgb(255, 100, 100)');
+    await expect(page.locator('.n3-status-generations')).toHaveText('15');
+    await expect(page.locator('.n3-status-segments .is-done')).toHaveCount(15);
+    await screenshot(page,info,'I72-cancelamento-1024');
     await expect(page.locator('.n3-status [role="progressbar"]')).toHaveAttribute('aria-valuenow','15');
     await expect(page.locator('.n3-risk-fill')).toHaveCount(2);
     await expect(page.locator('.n3-risk-threshold')).toHaveCount(2);
@@ -158,6 +163,7 @@ test('CL-B03 integração real: cálculo, conclusão, legenda e dados alterados'
     await expect(page.locator('.churn-chart')).toContainText('execução anterior');
     await expect(page.locator('.n3-impact')).toContainText('execução anterior');
     await expect(page.locator('.n3-status .n3-status-title')).toHaveText('Dados alterados');
+    await expect(page.locator('.n3-status-time')).toContainText('Última execução');
     await expect(button).toContainText('Recalcular previsão');
     await expect(button).toBeEnabled();
     await ensureNoException(page);

@@ -21,3 +21,27 @@ GEOMETRY = {
 def carbon_icon(name: str) -> str:
     return ('<svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" '
             'focusable="false">' + GEOMETRY[name] + '</svg>')
+
+
+# Moldura Scan do Figma (325:6044), 40 × 40 dentro da caixa de 42 × 42.
+_SCAN = (
+    "M 0 11 L 0 5 C 0 1.666667 1.666667 0 5 0 L 11 0 "
+    "M 29 0 L 35 0 C 38.333333 0 40 1.666667 40 5 L 40 11 "
+    "M 40 29 L 40 35 C 40 38.333333 38.333333 40 35 40 L 29 40 "
+    "M 11 40 L 5 40 C 1.666667 40 0 38.333333 0 35 L 0 29"
+)
+
+
+def status_icon(name: str) -> str:
+    """Moldura original e glifo Carbon, ambos na cor semântica do estado."""
+    transform = {
+        "play": "translate(9.66675 10.3335) scale(.666667)",
+        "activity": "translate(11.85693 11.85718) scale(.571429)",
+        "checkmark": "translate(10.3335 10.47144) scale(.666667)",
+    }.get(name, "translate(10.333333 10.333333) scale(.666667)")
+    return (
+        '<svg viewBox="0 0 42 42" fill="currentColor" aria-hidden="true" focusable="false">'
+        f'<path d="{_SCAN}" transform="translate(1 1)" fill="none" '
+        'stroke="currentColor" stroke-width="1.5"/>'
+        f'<g transform="{transform}">{GEOMETRY[name]}</g></svg>'
+    )

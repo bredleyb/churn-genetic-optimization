@@ -11,7 +11,7 @@ from time import perf_counter
 import pandas as pd
 import streamlit as st
 
-from src.carbon_icons import carbon_icon
+from src.carbon_icons import carbon_icon, status_icon
 from src.data import FEATURE_COLUMNS, load_dataset, split_dataset
 from src.evaluation import evaluate_test
 from src.genetic import GeneticConfig, select_features
@@ -506,22 +506,59 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 .st-key-dashboard-monitor-section {height:100%!important;min-height:0!important;overflow:auto!important;scrollbar-color:var(--n3-outline) transparent;scrollbar-width:thin;}
 .st-key-dashboard-workspace > [data-testid="stLayoutWrapper"]:has(.st-key-dashboard-analysis-section),
 .st-key-dashboard-workspace > [data-testid="stLayoutWrapper"]:has(.st-key-dashboard-monitor-section) {height:100%!important;min-height:0!important;overflow:hidden!important;}
-.n3-status {box-sizing:border-box;display:grid;grid-template-columns:minmax(175px,1.3fr) minmax(130px,2fr) minmax(85px,.65fr) minmax(105px,.75fr);align-items:center;min-height:90px;background:var(--n3-control);border:1px solid var(--n3-line);border-radius:6px;padding:12px 0;gap:0;}
-.n3-status > div {min-width:0;padding:0 14px;}
-.n3-status > div+div {border-left:1px solid var(--n3-line);}
-.n3-status-identity {display:flex;gap:12px;align-items:center;}
-.n3-status-icon {flex:0 0 34px;width:34px;height:34px;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:23px;line-height:1;color:var(--n3-muted);}
-.n3-status-icon.is-negative {color:var(--n3-negative);}
-.n3-status-icon.is-positive {color:var(--n3-positive);}
-.n3-status-icon.is-error {color:#E94B75;}
-.n3-status-icon.is-invalid {color:#79A9F5;}
-.n3-status-icon.is-stale {color:#E6C35C;}
-.n3-status-title {font-size:15px;font-weight:600;line-height:20px;overflow-wrap:anywhere;}
-.n3-status-note {font-size:12px;color:var(--n3-muted);line-height:17px;}
-.n3-status-number {font-size:22px;font-weight:600;line-height:29px;font-variant-numeric:tabular-nums;}
-.n3-status-segments {display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin-top:8px;}
-.n3-status-segments span {height:10px;background:var(--n3-surface-alt);border-radius:2px;}
+.n3-status {box-sizing:border-box;display:flex;align-items:stretch;height:90px;min-height:90px;background:var(--n3-surface);border:1px solid var(--n3-surface-alt);border-radius:6px;overflow:hidden;}
+.n3-status-primary {display:flex;flex:1 1 auto;min-width:0;align-items:stretch;}
+.n3-status-identity {display:flex;align-items:center;gap:12px;flex:0 0 257px;min-width:0;padding:0 5px 0 19px;position:relative;}
+.n3-status-identity > div {min-width:0;display:flex;flex-direction:column;gap:3px;}
+.n3-status-icon {flex:0 0 42px;width:42px;height:42px;display:block;color:inherit;}
+.n3-status-icon svg {display:block;width:42px;height:42px;}
+.n3-status-identity {color:var(--n3-muted);}
+.n3-status-identity.is-running {color:var(--n3-text);}
+.n3-status-identity.is-negative {color:var(--n3-negative);}
+.n3-status-identity.is-positive {color:var(--n3-positive);}
+.n3-status-identity.is-error {color:#E94B75;}
+.n3-status-identity.is-invalid {color:#79A9F5;}
+.n3-status-identity.is-stale {color:#E6C35C;}
+.n3-status-title {font-size:16px;font-weight:600;line-height:22px;color:inherit;overflow-wrap:anywhere;}
+.n3-status-note {font-size:12px;font-weight:400;color:var(--n3-muted);line-height:17px;}
+.n3-status-time {font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;}
+.n3-status-progress {flex:1 1 auto;min-width:0;position:relative;padding:9px 20px 0;}
+.n3-status-progress::before,.n3-status-stat::before {content:"";position:absolute;left:0;top:50%;height:56px;width:1px;transform:translateY(-50%);background:var(--n3-surface-alt);}
+.n3-status-progress-head {display:flex;align-items:center;gap:2px;height:37px;}
+.n3-status-generations {flex:0 0 40px;font-size:28px;font-weight:600;line-height:37px;font-variant-numeric:tabular-nums;color:var(--n3-text);}
+.n3-status-total {flex:0 0 48px;font-size:18px;font-weight:500;line-height:26px;color:var(--n3-muted);}
+.n3-status-progress-label {flex:1;min-width:0;text-align:right;font-size:12px;font-weight:400;line-height:16px;color:var(--n3-muted);}
+.n3-status-segments {display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;margin-top:12px;}
+.n3-status-segments span {height:10px;background:var(--n3-line);border-radius:2px;}
 .n3-status-segments span.is-done {background:var(--n3-text);}
+.n3-status-indicators {display:flex;flex:0 0 274px;min-width:0;}
+.n3-status-stat {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;}
+.n3-status-stat:first-child {flex:0 0 131px;}
+.n3-status-stat:last-child {flex:1 1 auto;padding-right:8px;}
+.n3-status-number {font-size:22px;font-weight:600;line-height:29px;font-variant-numeric:tabular-nums;color:var(--n3-text);}
+.n3-status-feature-values {display:flex;align-items:center;gap:7px;}
+.n3-status-reduction {font-size:12px;font-weight:500;line-height:18px;color:var(--n3-muted);}
+@media(max-width:1365px) {
+  .n3-status {flex-direction:column;height:150px;min-height:150px;}
+  .n3-status-primary {flex:0 0 86px;align-items:center;}
+  .n3-status-identity {flex-basis:258px;height:70px;padding-left:20px;}
+  .n3-status-progress {height:70px;padding-top:2px;}
+  .n3-status-indicators {flex:1 1 auto;border-top:1px solid var(--n3-line);}
+  .n3-status-stat:first-child,.n3-status-stat:last-child {flex:1 1 0;padding:0;}
+  .n3-status-stat:first-child::before {display:none;}
+  .n3-status-stat:last-child::before {height:42px;}
+}
+@media(max-width:699px) {
+  .n3-status {height:205px;min-height:205px;}
+  .n3-status-primary {flex:0 0 140px;flex-direction:column;align-items:stretch;}
+  .n3-status-identity {flex:0 0 70px;}
+  .n3-status-progress {flex:0 0 70px;padding-top:2px;}
+  .n3-status-progress::before {display:none;}
+}
+@media(min-width:700px) and (max-width:1365px) {
+  /* O texto da fase pode ter duas linhas, mantendo o cabeçalho de 37 px. */
+  .n3-status-progress-label {overflow-wrap:anywhere;}
+}
 .n3-risk-scale {display:flex;justify-content:space-between;font-size:12px;color:var(--n3-muted);font-variant-numeric:tabular-nums;margin-top:5px;}
 .n3-risk-track {position:relative;height:10px;margin-top:10px;background:linear-gradient(to right,#222A25 0 50%,#2C2324 50% 100%);border-radius:3px;}
 .n3-risk-fill {height:100%;border-radius:3px;background:var(--n3-positive);}
@@ -533,15 +570,9 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 .churn-comparison .churn-model {box-sizing:border-box;min-height:146px;background:var(--n3-control);border:1px solid var(--n3-line);border-radius:6px;padding:12px 20px;}
 .churn-comparison .churn-model+.churn-model {border:1px solid var(--n3-line);padding:12px 20px;}
 @media(max-width:1150px) {
-  .n3-status {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;}
-  .n3-status > div:nth-child(3) {border-left:0;}
   .churn-comparison .churn-model,.churn-comparison .churn-model+.churn-model {padding:10px 12px;}
 }
 @media(max-width:620px) {
-  .n3-status > div {padding:0 8px;}
-  .n3-status-identity {gap:6px;}
-  .n3-status-icon {width:26px;height:26px;flex-basis:26px;font-size:16px;}
-  .n3-status-title {font-size:13px;}
   .churn-comparison .churn-models {gap:8px;}
   .churn-comparison .churn-model,.churn-comparison .churn-model+.churn-model {padding:8px;}
   .churn-prediction-value.is-unavailable {font-size:16px;}
@@ -894,8 +925,6 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   .st-key-dashboard-prediction-panel {gap:10px!important;}
 }
 @media(min-width:1024px) and (max-width:1365px) {
-  .n3-status {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;}
-  .n3-status > div:nth-child(3) {border-left:0;}
   .st-key-dashboard-selection-section {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
   .st-key-dashboard-selection-section > [data-testid="stLayoutWrapper"]:has(.st-key-dashboard-monitor-section) {grid-column:1/-1;}
 }
@@ -937,9 +966,6 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   .st-key-dashboard-client {height:min(744px,calc(100dvh - 24px))!important;max-height:none!important;}
   .st-key-dashboard-selection-section {grid-template-columns:minmax(0,1fr)!important;}
   .st-key-dashboard-selection-section > [data-testid="stLayoutWrapper"]:has(.st-key-dashboard-monitor-section) {grid-column:auto;}
-  .n3-status {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px;}
-  .n3-status > div:nth-child(1),.n3-status > div:nth-child(2) {grid-column:1/-1;border-left:0;}
-  .n3-status > div:nth-child(3) {border-left:0;}
   .churn-comparison .churn-models {grid-template-columns:minmax(0,1fr);}
   .st-key-dashboard-prediction-tabs [role="tablist"] {justify-content:space-between!important;}
   .st-key-dashboard-prediction-tabs [role="tab"] {padding:6px 4px!important;font-size:12px!important;}
@@ -952,7 +978,6 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   .st-key-dashboard-client-fields,.st-key-dashboard-client-footer {padding-inline:2px!important;}
   .st-key-dashboard-detail-tabs [role="tab"] {padding:7px 4px!important;}
   .st-key-dashboard-prediction-tabs [role="tab"] {padding:6px 2px!important;}
-  .n3-status-number {font-size:20px;}
   .n3-metrics-table th:first-child {width:40%;}
 }
 @media(min-width:700px) and (max-width:1023px) {
@@ -980,8 +1005,6 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   .churn-chromosome .churn-bit {height:29px;}
 }
 /* I5: tipografia local e geometria Carbon. */
-.n3-status-icon {width:42px;height:42px;flex-basis:42px;}
-.n3-status-icon svg {width:22px;height:22px;}
 .n3-info-trigger {width:24px;height:24px;}
 .n3-info-trigger svg {width:14px;height:14px;}
 .churn-chromosome .churn-bit {font-size:11px!important;line-height:16px!important;}
@@ -1001,10 +1024,6 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   .st-key-dashboard-selection-section .churn-chromosome,.st-key-dashboard-selection-section .n3-impact {min-height:210px;}
   .st-key-dashboard-monitor-section {min-height:210px!important;}
   .st-key-dashboard-monitor-section .churn-console-lines {max-height:132px!important;}
-}
-@media(max-width:699px) {
-  .n3-status-icon {width:34px;height:34px;flex-basis:34px;}
-  .n3-status-icon svg {width:20px;height:20px;}
 }
 /* Auditoria de capturas: wrappers devem acompanhar a altura intrínseca dos
    cartões. Somente o painel de aba é rolável; nunca comprimir seus filhos. */
@@ -1388,7 +1407,7 @@ def _render_status(status: str, data: dict | None, *, slot, phase: str = "") -> 
     values = status_values(data, now=perf_counter())
     title, symbol, semantic = {
         "idle": ("Aguardando", "play", ""),
-        "running": ("Em execução", "activity", ""),
+        "running": ("Em execução", "activity", "is-running"),
         "stale": ("Dados alterados", "renew", "is-stale"),
         "invalid": ("Dados inválidos", "warning--alt", "is-invalid"),
         "error": ("Falha na execução", "close", "is-error"),
@@ -1397,33 +1416,43 @@ def _render_status(status: str, data: dict | None, *, slot, phase: str = "") -> 
     if status == "complete" and data is not None:
         _, outcome, semantic = probability_values(data["predictions"]["genetico"])
         title = "Cancelamento previsto" if outcome == "Cancelamento" else "Permanência prevista"
-        symbol = "warning--alt" if outcome == "Cancelamento" else "checkmark"
     elapsed = values["elapsed"]
-    time = "—" if elapsed is None else f"{elapsed:.1f} s".replace(".", ",")
+    time = "—" if elapsed is None else f"{elapsed:.1f}".replace(".", ",")
     historical = status in ("stale", "invalid") and data is not None
-    time_label = "Última execução" if historical else "Tempo da busca"
+    time_note = "Última execução · " if historical else ""
+    time_suffix = " s" if historical else " s decorridos"
     completed = values["generations"]
     total = GeneticConfig().generations
     selected = values["selected"]
-    count = "—" if selected is None else f"{selected}/{len(FEATURE_COLUMNS)}"
-    reduction = "" if selected is None else f" · −{values['reduction']:.1f}%".replace(".", ",")
+    count = "—" if selected is None else str(selected)
+    reduction = "—" if selected is None else f"−{values['reduction']:.1f}%".replace(".", ",")
+    feature_label = "Características indisponíveis" if selected is None else f"{selected} de {len(FEATURE_COLUMNS)} características"
+    # Durante as fases anteriores/posteriores à busca, manter a etapa real
+    # visível no cabeçalho. Durante a busca, a legenda segue o frame mestre.
+    progress_label = (phase if phase and phase != "Buscando subconjuntos de características"
+                      else "Gerações concluídas")
     segments = "".join(
         f'<span class="{"is-done" if i < completed else ""}" aria-hidden="true"></span>'
         for i in range(total)
     )
     slot.markdown(
         f'<section class="n3-status" data-n3-status="{status}" aria-label="Status da previsão">'
-        f'<div class="n3-status-identity"><span class="n3-status-icon {semantic}" aria-hidden="true">{carbon_icon(symbol)}</span>'
+        '<div class="n3-status-primary">'
+        f'<div class="n3-status-identity {semantic}"><span class="n3-status-icon {semantic}" aria-hidden="true">{status_icon(symbol)}</span>'
         f'<div><div class="n3-status-title" role="status">{escape(title)}</div>'
-        f'<div class="n3-status-note">{escape(time_label)} · <span class="n3-search-time">{time}</span></div></div></div>'
-        f'<div><div class="n3-status-note">{escape(phase or ("Última execução" if historical else "Gerações"))}</div>'
-        f'<div class="n3-status-number">{completed}/{total}</div>'
+        f'<div class="n3-status-note n3-status-time">{time_note}<span class="n3-search-time">{time}</span>{time_suffix}</div></div></div>'
+        f'<div class="n3-status-progress" title="{escape(phase or progress_label, quote=True)}">'
+        '<div class="n3-status-progress-head">'
+        f'<span class="n3-status-generations">{completed}</span><span class="n3-status-total">/ {total}</span>'
+        f'<span class="n3-status-progress-label">{escape(progress_label)}</span></div>'
         f'<div class="n3-status-segments" role="progressbar" aria-label="Gerações concluídas" '
-        f'aria-valuemin="0" aria-valuemax="{total}" aria-valuenow="{completed}">{segments}</div></div>'
-        f'<div><div class="n3-status-number n3-subset-count">{values["subsets"]}</div>'
+        f'aria-valuemin="0" aria-valuemax="{total}" aria-valuenow="{completed}">{segments}</div></div></div>'
+        '<div class="n3-status-indicators">'
+        f'<div class="n3-status-stat"><div class="n3-status-number n3-subset-count">{values["subsets"]}</div>'
         '<div class="n3-status-note">Subconjuntos</div></div>'
-        f'<div><div class="n3-status-number n3-feature-count">{count}</div>'
-        f'<div class="n3-status-note">Características{reduction}</div></div></section>',
+        f'<div class="n3-status-stat"><div class="n3-status-feature-values" aria-label="{feature_label}" title="{feature_label}">'
+        f'<span class="n3-status-number n3-feature-count">{count}</span><span class="n3-status-reduction">{reduction}</span></div>'
+        '<div class="n3-status-note">Características</div></div></div></section>',
         unsafe_allow_html=True,
     )
 

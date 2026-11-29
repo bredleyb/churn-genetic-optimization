@@ -29,6 +29,8 @@ test('PR-G02 segundo exemplo real: permanência, métricas e terminal',async({pa
   await expect(page.locator('.churn-workspace-heading')).toHaveAttribute('data-run-state','complete',{timeout:120000});
   await expect(action(page)).toBeEnabled();
   await expect(page.locator('.n3-status-title')).toHaveText('Permanência prevista');
+  await expect(page.locator('.n3-status-identity')).toHaveCSS('color','rgb(95, 226, 154)');
+  await expect(page.locator('.n3-status-reduction')).toHaveText('−52,6%');
   await expect(page.locator('.churn-prediction-value')).toHaveText(['0,37%','0,71%']);
   await expect(page.locator('.n3-risk-fill.is-positive')).toHaveCount(2);
   await noOverlap(page);
