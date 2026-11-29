@@ -142,6 +142,10 @@ test('CL-B03 integração real: cálculo, conclusão, legenda e dados alterados'
     await expect(page.locator('.n3-chart-point')).toHaveCount(15);
     await expect(page.locator('.churn-bit')).toHaveCount(19);
     await expect(page.locator('.churn-bit.is-on')).toHaveCount(9);
+    await expect(page.locator('.churn-bit.is-off')).toHaveCount(10);
+    await expect(page.locator('.churn-bit')).toHaveText(['0','1','0','0','1','0','1','1','0','1','0','0','0','0','1','1','1','0','1']);
+    await expect(page.locator('.churn-bit.is-on').first()).toHaveCSS('background-color','rgb(245, 245, 245)');
+    await expect(page.locator('.churn-bit.is-off').first()).toHaveCSS('background-color','rgb(23, 24, 27)');
     const firstGene=page.locator('.churn-bit').first();
     await firstGene.scrollIntoViewIfNeeded();
     await firstGene.focus();

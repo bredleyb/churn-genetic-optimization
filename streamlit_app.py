@@ -1318,6 +1318,71 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
     flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;
   }
 }
+/* I7.5 — cromossomo, frames 4:2, 5:182 e respectivas variantes.
+   Cartões inferiores compartilham os trilhos originais do resumo. */
+.st-key-dashboard-selection-section {
+  grid-template-columns:minmax(0,31fr) minmax(0,31fr) minmax(0,28fr)!important;
+  gap:16px!important;
+}
+@media(min-width:700px) and (max-width:1023px) {
+  .st-key-dashboard-selection-section {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 16px!important;}
+}
+@media(min-width:1024px) and (max-width:1365px), (max-width:699px) {
+  .st-key-dashboard-selection-section {grid-template-columns:minmax(0,1fr)!important;gap:10px!important;}
+}
+.st-key-dashboard-selection-section .churn-chromosome {
+  position:relative;box-sizing:border-box;height:210px;min-height:210px;
+  background:var(--n3-surface);border:1px solid var(--n3-surface-alt);border-radius:6px;
+  padding:0;
+}
+.st-key-dashboard-selection-section .churn-chromosome .churn-section-top {
+  position:absolute;top:14px;left:19px;right:19px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;
+  gap:4px;height:24px;min-height:24px;margin:0;
+}
+.st-key-dashboard-selection-section .churn-chromosome .churn-section-top h3 {
+  font-size:15px!important;font-weight:600;line-height:20px!important;
+  white-space:nowrap;min-width:0;
+}
+.churn-chromosome .n3-info-trigger {margin-left:0;margin-right:-3px;color:var(--n3-muted);}
+.st-key-dashboard-selection-section .churn-chromosome .churn-bits {
+  position:absolute;top:69px;left:19px;right:19px;
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+}
+.churn-gene-row {
+  display:flex;justify-content:center;gap:2.222222px;
+  width:min(270px,100%);height:29px;min-width:0;
+}
+.st-key-dashboard-selection-section .churn-chromosome .churn-bit {
+  box-sizing:border-box;flex:0 0 calc((100% - 20px)/10);min-width:0;
+  height:29px;display:flex;align-items:center;justify-content:center;
+  background:var(--n3-control);border:1px solid var(--n3-line);border-radius:3px;
+  font-size:12px!important;line-height:16px!important;color:var(--n3-muted);
+}
+.st-key-dashboard-selection-section .churn-chromosome .churn-bit.is-on {
+  background:var(--n3-text);border-color:var(--n3-text);color:#000;
+}
+.st-key-dashboard-selection-section .churn-chromosome .churn-bit.is-unavailable {
+  opacity:.5;cursor:default;
+}
+.churn-chromosome-note {
+  position:absolute;top:169px;left:19px;right:19px;
+  display:flex;align-items:center;gap:18px;margin:0;
+  font-size:12px;line-height:16px;font-weight:400;color:var(--n3-muted);
+}
+.churn-gene-key {display:inline-flex;align-items:center;gap:7px;white-space:nowrap;}
+.churn-gene-sample {
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 20px;width:20px;height:20px;
+  background:var(--n3-control);border:1px solid var(--n3-line);border-radius:3px;
+  font:400 11px/16px "IBM Plex Mono",Consolas,monospace;color:var(--n3-muted);
+}
+.churn-gene-sample.is-on {background:var(--n3-text);border-color:var(--n3-text);color:#000;}
+@media(max-width:389px) {
+  .churn-gene-row {width:min(238px,100%);gap:2px;}
+  .st-key-dashboard-selection-section .churn-chromosome .churn-bit {flex-basis:calc((100% - 18px)/10);}
+  .churn-chromosome-note {gap:clamp(4px,4vw,18px);}
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -1776,18 +1841,21 @@ def _render_chromosome(chromosome: tuple[int, ...] | None, title: str, *, slot,
         attrs = (_tooltip_attributes(heading, description) + ' tabindex="0"'
                  if bit is not None else "")
         bits.append(
-            f'<span class="churn-bit {"is-on" if bit else ""}" {attrs} '
+            f'<span class="churn-bit {"is-unavailable" if bit is None else "is-on" if bit else "is-off"}" {attrs} '
             f'aria-label="{escape(heading + " · " + description, quote=True)}">'
             f'{"—" if bit is None else bit}</span>'
         )
     count = "—" if chromosome is None else str(sum(chromosome))
-    markup = ('<section class="churn-chromosome" aria-label="Cromossomo de 19 características">'
-              f'<div class="churn-section-top"><h3>{escape(title)}'
+    markup = (f'<section class="churn-chromosome" aria-label="Cromossomo de 19 características · {count} / 19 incluídas">'
+              f'<div class="churn-section-top"><h3>{escape(title)}</h3>'
               + _info_tooltip("Subconjunto", "Cada gene corresponde a uma característica original. 1 indica inclusão; 0, exclusão; —, ausência de candidato. O valor pertence ao cliente da execução exibida.")
-              + '</h3>'
-              f'<span class="churn-selection-count">{count} / 19</span></div>'
-              f'<div class="churn-bits">{"".join(bits)}</div>'
-              '<div class="churn-chromosome-note">1 = incluída · 0 = excluída</div></section>')
+              + '</div>'
+              f'<div class="churn-bits"><div class="churn-gene-row">{"".join(bits[:10])}</div>'
+              f'<div class="churn-gene-row">{"".join(bits[10:])}</div></div>'
+              '<div class="churn-chromosome-note">'
+              '<span class="churn-gene-key"><span class="churn-gene-sample is-on">1</span>caract. incluída</span>'
+              '<span class="churn-gene-key"><span class="churn-gene-sample">0</span>caract. excluída</span>'
+              '</div></section>')
     slot.markdown(markup, unsafe_allow_html=True)
 
 
