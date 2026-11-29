@@ -1772,6 +1772,88 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 @media(max-width:389px) {
   .stApp .n3-metrics .n3-metrics-note {min-height:51px;}
 }
+/* I7.10 — Metodologia: 264:834 e variantes 334:10877,
+   334:11130, 334:11383 e 364:54835. O texto pode crescer naturalmente. */
+.st-key-dashboard-prediction-tabs [data-testid="stMarkdownContainer"]:has(.n3-methodology) {
+  margin:0!important;padding:0!important;
+}
+@media(min-width:1024px) {
+  .st-key-dashboard-prediction-tabs [data-testid="stTabs"] > [data-orientation="horizontal"]:has(> [role="tabpanel"] .n3-methodology) {
+    flex:1 1 auto!important;min-height:0!important;height:100%!important;overflow:hidden!important;
+  }
+}
+.stApp .n3-methodology {display:flex;flex-direction:column;gap:24px;min-width:0;}
+.stApp .n3-methodology .n3-method-stats {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;
+}
+.stApp .n3-methodology .n3-method-stats > div {
+  box-sizing:border-box;height:96px;min-width:0;border:1px solid var(--n3-surface-alt);
+  border-radius:5px;background:var(--n3-control);padding:16px 7px 0;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;
+}
+.stApp .n3-methodology .n3-method-stats strong {
+  display:block;font-size:24px;line-height:30px;font-weight:600;color:var(--n3-text);
+}
+.stApp .n3-methodology .n3-method-stats span {
+  font-size:12px;line-height:17px;color:var(--n3-muted);font-weight:400;
+}
+.n3-method-columns {display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:24px;align-items:start;}
+.n3-method-divider {align-self:stretch;background:var(--n3-surface-alt);}
+.n3-method-column {min-width:0;display:flex;flex-direction:column;gap:16px;}
+.stApp .n3-methodology .n3-method-column-title {
+  margin:0!important;padding:0!important;font-size:14px!important;line-height:20px!important;
+  font-weight:400!important;color:var(--n3-muted);height:20px;
+}
+.n3-method-topics {display:flex;flex-direction:column;gap:32px;min-width:0;}
+.stApp .n3-methodology .n3-method-card {
+  display:flex;flex-direction:column;gap:8px;background:transparent;border:0;border-radius:0;padding:0!important;margin:0;
+}
+.stApp .n3-methodology .n3-method-card-title {
+  margin:0!important;padding:0!important;font-size:16px!important;font-weight:600!important;
+  line-height:22px!important;color:var(--n3-text);
+}
+.stApp .n3-methodology .n3-method-card p {
+  margin:0!important;padding:0!important;font-size:14px!important;line-height:20px!important;
+  font-weight:400;color:var(--n3-muted);overflow-wrap:break-word;
+}
+.stApp .n3-methodology .n3-method-formula {
+  box-sizing:border-box;min-height:54px;background:var(--n3-control);
+  border:1px solid var(--n3-surface-alt);border-radius:5px;padding:7px 11px;
+}
+.stApp .n3-methodology .n3-formula {font-size:15px;line-height:22px;font-weight:600;color:var(--n3-text);}
+.n3-method-formula-note {font-size:12px;line-height:16px;color:var(--n3-muted);}
+.stApp .n3-methodology .n3-method-source {
+  display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
+  color:var(--n3-secondary)!important;font-size:13px;line-height:19px;text-decoration:none;
+}
+.n3-method-source svg {flex:0 0 14px;width:14px;height:14px;}
+.stApp .n3-methodology .n3-method-source:hover {color:var(--n3-text)!important;text-decoration:underline;}
+.n3-method-source:focus-visible {outline:2px solid #79A9F5;outline-offset:2px;}
+@media(min-width:1366px) {
+  .n3-method-card {min-height:90px;}
+  .n3-method-limitations .n3-method-card:last-child {min-height:70px;}
+}
+@media(min-width:700px) and (max-width:1023px) {
+  .stApp .n3-methodology .n3-method-stats {gap:12px;}
+}
+@media(min-width:700px) and (max-width:1023px), (max-width:699px) {
+  .n3-method-card {min-height:110px;}
+  .n3-method-limitations .n3-method-card:last-child {min-height:90px;}
+}
+@media(min-width:1024px) and (max-width:1365px), (max-width:699px) {
+  .stApp .n3-methodology .n3-method-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  .n3-method-columns {grid-template-columns:minmax(0,1fr);gap:24px;}
+  .n3-method-divider {display:none;}
+}
+@media(min-width:1024px) and (max-width:1365px) {
+  .n3-method-pipeline .n3-method-card {min-height:90px;}
+  .n3-method-pipeline .n3-method-card:first-child,.n3-method-limitations .n3-method-card {min-height:70px;}
+}
+@media(max-width:389px) {
+  .n3-method-pipeline .n3-method-card:nth-child(2),
+  .n3-method-pipeline .n3-method-card:nth-child(3),
+  .n3-method-limitations .n3-method-card:nth-child(3) {min-height:130px;}
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -2419,40 +2501,46 @@ def _render_methodology() -> None:
     indicators = "".join(f'<div><strong>{value}</strong><span>{label}</span></div>'
                          for value, label in stats)
     pipeline = (
-        ("1 · Preparação dos dados",
-         "Exclusão do identificador. Imputação por mediana e moda, one-hot e padronização numérica. "
-         "Ajuste do pré-processamento apenas no treino de cada fold e no desenvolvimento final."),
-        ("2 · Treino e avaliação",
-         "Divisão estratificada 80/20; no estudo original, 5.634 clientes no desenvolvimento e 1.409 no teste. "
-         "Regressão logística nos dois modelos, mesmo conjunto de teste reservado e cancelamento como classe positiva."),
-        ("3 · Seleção genética",
-         f"{n} bits, {config.population_size} indivíduos, {config.generations} gerações, "
-         f"torneio de {config.tournament_size}, cruzamento de um ponto ({percent(config.crossover_rate)}), "
-         f"mutação por indivíduo ({percent(config.mutation_rate)}), inversão de 1/{n} por bit, "
-         f"elitismo {config.elite_count} e CV estratificada de {config.cv_folds} folds."),
-        ("4 · Função de fitness",
-         f"Fitness = F1 médio (CV) − {str(config.penalty).replace('.', ',')} × k/{n}. "
-         "k é o número de características selecionadas; penalização favorece subconjuntos menores."),
+        ("01  ·  Preparação dos dados",
+         "Excluir o identificador; imputar valores ausentes pela mediana ou moda, aplicar one-hot e padronizar variáveis numéricas. Ajustar o pré-processamento somente no treino."),
+        ("02  ·  Treino e avaliação",
+         "Divisão estratificada: 5.634 clientes (80%) para desenvolvimento e 1.409 (20%) para teste. Ambos os modelos usam regressão logística e o mesmo conjunto de teste; cancelamento é a classe positiva."),
+        ("03  ·  Seleção genética",
+         f"Cromossomos de {n} bits; {config.population_size} indivíduos e {config.generations} gerações. "
+         f"Torneio de {config.tournament_size}, cruzamento de um ponto ({percent(config.crossover_rate)}), "
+         f"mutação por indivíduo ({percent(config.mutation_rate)}), inversão por bit (1/{n}), "
+         f"elitismo de {config.elite_count}. Validação cruzada estratificada com {config.cv_folds} folds."),
     )
     limitations = (
-        ("Validação e generalização", "Uma divisão e uma busca; outras amostras e seeds podem alterar os resultados. A seleção por CV também pode introduzir viés."),
-        ("Simplificação e desempenho", "A busca não garante ótimo global. Reduzir características pode diminuir a detecção de cancelamentos."),
-        ("Representatividade", "O dataset registra gênero em Female/Male e não contempla todos os grupos. Excluir gênero não elimina essa limitação."),
-        ("Interpretação", "A previsão é uma estimativa probabilística baseada em associações. Não estabelece relações causais."),
+        ("Validação e generalização", "Uma divisão dos dados e uma execução da busca. Outras amostras e seeds podem alterar os resultados. A seleção pode favorecer particularidades dos folds de validação."),
+        ("Simplificação e desempenho", "A busca não garante o ótimo global. Reduzir características pode diminuir a capacidade de identificar cancelamentos; avaliar esse compromisso no conjunto de teste."),
+        ("Representatividade", "A base contém somente as categorias Female e Male para gênero. Não é possível avaliar o desempenho de grupos ausentes. Excluir gênero do subconjunto não elimina essa limitação."),
+        ("Interpretação da previsão", "A probabilidade é uma estimativa do modelo. Associações observadas na base não demonstram causalidade."),
     )
     def cards(items):
-        return "".join(f'<section class="n3-method-card"><h4>{escape(title)}</h4><p>{escape(body)}</p></section>'
-                       for title, body in items)
+        return "".join(
+            f'<section class="n3-method-card"><div role="heading" aria-level="4" class="n3-method-card-title">{escape(title)}</div>'
+            f'<p>{escape(body)}</p></section>' for title, body in items
+        )
+    formula = f"Fitness = F1 médio (CV) − {str(config.penalty).replace('.', ',')} × k/{n}"
     st.markdown(
         '<section class="n3-methodology" aria-label="Metodologia">'
-        '<p class="n3-metrics-note">Base de referência do estudo: Telco Customer Churn (Kaggle). '
-        'Quantidades históricas do dataset original; características e Seed da configuração atual.</p>'
-        f'<div class="n3-method-stats">{indicators}</div>'
-        '<h3>Pipeline experimental</h3>'
-        f'<div class="n3-method-grid">{cards(pipeline)}</div><h3>Limitações</h3>'
-        f'<div class="n3-method-grid">{cards(limitations)}</div></section>',
+        f'<div class="n3-method-stats" aria-label="Indicadores da base de referência original e configuração atual">{indicators}</div>'
+        '<div class="n3-method-columns"><section class="n3-method-column n3-method-pipeline">'
+        '<div role="heading" aria-level="3" class="n3-method-column-title">Pipeline experimental</div>'
+        f'<div class="n3-method-topics">{cards(pipeline)}'
+        f'<div class="n3-method-formula"><div class="n3-formula">{escape(formula)}</div>'
+        '<div class="n3-method-formula-note">k = número de características selecionadas</div></div></div></section>'
+        '<div class="n3-method-divider" aria-hidden="true"></div>'
+        '<section class="n3-method-column n3-method-limitations">'
+        '<div role="heading" aria-level="3" class="n3-method-column-title">Limitações</div>'
+        f'<div class="n3-method-topics">{cards(limitations)}</div></section></div>'
+        '<a class="n3-method-source" href="https://www.kaggle.com/datasets/blastchar/telco-customer-churn" target="_blank" rel="noopener noreferrer" '
+        'title="Base de referência original; quantidades históricas do estudo.">'
+        'Fonte: Telco Customer Churn (Kaggle)' + carbon_icon("launch") + '</a></section>',
         unsafe_allow_html=True,
     )
+
 
 
 def _render_idle(slots: dict, *, status: str = "idle") -> None:
