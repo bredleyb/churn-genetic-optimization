@@ -1427,6 +1427,66 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   flex:0 0 16px;width:16px;height:16px;transform:rotate(-90deg);
 }
 .n3-impact .n3-workspace-link:hover {color:var(--n3-text)!important;text-decoration:underline;}
+/* I7.7 — Monitor, frames 4:2 / 5:63 / 5:182 e variantes.
+   Cabeçalho de 32 px, console de 132 px; rolagem exclusivamente interna. */
+.st-key-dashboard-selection-section .st-key-dashboard-monitor-section {
+  box-sizing:border-box;position:relative;height:210px!important;min-height:210px!important;
+  max-height:210px!important;overflow:visible!important;background:var(--n3-surface);
+  border:1px solid var(--n3-surface-alt);border-radius:6px;padding:10px 19px 19px!important;
+  display:flex!important;flex-direction:column!important;gap:15px!important;
+}
+.st-key-dashboard-monitor-section > [data-testid="stLayoutWrapper"] {
+  flex:0 0 auto!important;min-height:0!important;min-width:0!important;
+}
+.st-key-dashboard-monitor-header {
+  display:grid!important;grid-template-columns:minmax(0,1fr) 32px!important;
+  gap:8px!important;align-items:center!important;height:32px!important;min-height:32px!important;
+}
+.st-key-dashboard-monitor-header > * {min-width:0!important;}
+.st-key-dashboard-monitor-header .churn-monitor-title {
+  font-size:15px;font-weight:600;line-height:20px;margin:0;padding:0;
+}
+.st-key-dashboard-monitor-header [data-testid="stDownloadButton"] button {
+  box-sizing:border-box!important;position:relative!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;
+  width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;
+  padding:0!important;gap:0!important;background:var(--n3-surface)!important;
+  border:1px solid var(--n3-outline)!important;border-radius:4px!important;
+  color:var(--n3-secondary)!important;
+}
+.st-key-dashboard-monitor-header [data-testid="stDownloadButton"] button p {
+  position:absolute!important;width:1px!important;height:1px!important;
+  overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;
+}
+.st-key-dashboard-monitor-header [data-testid="stDownloadButton"] button::before {width:20px!important;height:20px!important;}
+.st-key-dashboard-monitor-header [data-testid="stDownloadButton"] button:disabled {
+  color:var(--n3-outline)!important;opacity:.65!important;cursor:default!important;
+}
+.st-key-dashboard-monitor-header [data-testid="stDownloadButton"] button:not(:disabled):hover {
+  background:var(--n3-elevated)!important;color:var(--n3-text)!important;
+}
+.st-key-dashboard-monitor-header [data-testid="stDownloadButton"] button:focus-visible {
+  outline:2px solid #79A9F5!important;outline-offset:2px!important;
+}
+.st-key-dashboard-monitor-section .churn-console {
+  height:132px;box-sizing:border-box;margin:0;border:0;border-radius:4px;background:var(--n3-control);
+}
+.st-key-dashboard-monitor-section .churn-console-lines {
+  box-sizing:border-box;height:132px!important;min-height:132px!important;max-height:132px!important;
+  margin:0;padding:9px 10px;overflow:auto;overflow-x:hidden;border-radius:4px;
+  background:var(--n3-control);font-size:11px!important;line-height:14px!important;
+  color:var(--n3-secondary);scrollbar-width:thin;
+}
+.st-key-dashboard-monitor-section .churn-log-line {
+  display:block;margin:0 0 7px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:400!important;
+}
+.st-key-dashboard-monitor-section .churn-log-line:last-child {margin-bottom:0;}
+.st-key-dashboard-monitor-section .churn-log-line.is-result,
+.st-key-dashboard-monitor-section .churn-log-line.is-step {color:var(--n3-text);}
+.st-key-dashboard-monitor-section .n3-monitor-notice {
+  display:block;color:var(--n3-muted);margin:0 0 7px;white-space:pre-wrap;
+}
+.st-key-dashboard-monitor-section .n3-monitor-notice:last-child {margin-bottom:0;}
 </style>
 """,
     unsafe_allow_html=True,
@@ -1832,11 +1892,12 @@ def _render_console(events: list[str], *, slot, message: str = "") -> None:
         kind = ("is-result" if line.startswith("[FIM]") else
                 "is-step" if line.startswith("[GERAÇÃO]") else "")
         rows.append(f'<span class="churn-log-line {kind}">{escape(line)}</span>')
-    notice = f'<p class="n3-log-notice">{escape(message)}</p>' if message else ""
+    # Aviso visual separado dos eventos; nunca incluído no arquivo exportado.
+    notice = f'<span class="n3-monitor-notice">{escape(message)}</span>' if message else ""
     markup = ('<section class="churn-console" aria-label="Eventos da busca genética">'
-              + notice + f'<div class="churn-console-lines" role="region" aria-label="Eventos recentes" '
+              + f'<div class="churn-console-lines" role="region" aria-label="Eventos recentes" '
               f'tabindex="0" data-n3-log-count="{len(events)}">'
-              + "".join(rows) + '</div></section>')
+              + notice + "".join(rows) + '</div></section>')
     slot.markdown(markup, unsafe_allow_html=True)
 
 
@@ -2100,7 +2161,7 @@ def _render_finished_run(run: dict, slots: dict) -> None:
                   if status == "invalid" else "[ESTADO] Dados alterados. Execução anterior.")
     _render_logs(run["events"], slots, historical=historical, message=notice)
     _render_chromosome(run["chromosome"],
-                       "Subconjunto anterior" if historical else "Melhor cromossomo",
+                       "Subconjunto anterior" if historical else "Subconjunto selecionado",
                        slot=slots["chromosome"], customer=run["customer"])
     _history_chart(run["history"], slot=slots["chart"], historical=historical)
     _render_metrics(run, slots, historical=historical)
@@ -2390,8 +2451,10 @@ def _workspace_slots() -> dict:
                     chromosome = st.empty()
                     technical = st.empty()
                     with st.container(key="dashboard-monitor-section", border=False):
-                        st.markdown('<div class="churn-monitor-title">Monitor</div>', unsafe_allow_html=True)
-                        console, log = st.empty(), st.empty()
+                        with st.container(key="dashboard-monitor-header", border=False):
+                            st.markdown('<div class="churn-monitor-title">Monitor</div>', unsafe_allow_html=True)
+                            log = st.empty()
+                        console = st.empty()
         with terminal:
             terminal_download = st.empty()
             terminal_log = st.empty()

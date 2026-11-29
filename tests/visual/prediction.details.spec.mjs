@@ -46,6 +46,20 @@ test('PR-T02 execução real, métricas, log integral UTF-8 e histórico', async
   const file=await pending;
   expect(file.suggestedFilename()).toBe('execucao-genetica.log');
   expect(await fs.readFile(await file.path(),'utf8')).toBe(log+'\n');
+  // Monitor e Terminal exportam a mesma tentativa completa, apesar
+  // de o Monitor apresentar somente os nove eventos mais recentes.
+  await tabs.getByRole('tab',{name:'Painel',exact:true}).click();
+  const monitor=page.locator('.st-key-dashboard-monitor-section');
+  const monitorDownload=monitor.getByRole('button',{name:'Baixar log'});
+  await expect(monitorDownload).toBeEnabled();
+  const recent=monitor.locator('.churn-log-line');
+  await expect(recent).toHaveText(log.split('\n').slice(-9).reverse());
+  await expect.poll(()=>monitor.locator('.churn-console-lines').evaluate(el=>el.scrollTop)).toBeLessThanOrEqual(4);
+  const monitorPending=page.waitForEvent('download');
+  await monitorDownload.click();
+  const monitorFile=await monitorPending;
+  expect(monitorFile.suggestedFilename()).toBe('execucao-genetica.log');
+  expect(await fs.readFile(await monitorFile.path(),'utf8')).toBe(log+'\n');
   await tabs.getByRole('tab',{name:'Métricas',exact:true}).click();
   const rows=page.locator('.n3-metrics-table tbody tr');
   await expect(rows).toHaveCount(10);
