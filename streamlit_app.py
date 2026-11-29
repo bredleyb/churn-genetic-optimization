@@ -1498,6 +1498,88 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   display:block;color:var(--n3-muted);margin:0 0 7px;white-space:pre-wrap;
 }
 .st-key-dashboard-monitor-section .n3-monitor-notice:last-child {margin-bottom:0;}
+/* I7.8 — Terminal: 346:30000/02/04/06/08/10 e variantes compactas. */
+.st-key-dashboard-terminal-section {
+  --n3-terminal-height:613px;
+  min-width:0!important;gap:12px!important;
+}
+.st-key-dashboard-terminal-card {
+  box-sizing:border-box!important;height:var(--n3-terminal-height)!important;
+  min-height:var(--n3-terminal-height)!important;
+  background:#0A0B0D;border:1px solid var(--n3-line);border-radius:6px;
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  padding:0!important;overflow:hidden!important;
+}
+.st-key-dashboard-terminal-card > * {flex:0 0 auto!important;min-width:0!important;}
+.st-key-dashboard-terminal-header {
+  box-sizing:border-box!important;display:grid!important;
+  grid-template-columns:minmax(0,1fr) 32px!important;grid-template-rows:47px!important;
+  height:48px!important;min-height:48px!important;
+  border-bottom:1px solid var(--n3-line);padding:0 19px!important;
+  gap:8px!important;align-items:start!important;
+}
+.st-key-dashboard-terminal-header > * {min-width:0!important;}
+.st-key-dashboard-terminal-header > [data-testid="stElementContainer"]:has(.n3-terminal-heading) {
+  display:flex!important;align-items:center!important;height:47px!important;min-height:47px!important;
+}
+.n3-terminal-heading {display:flex;align-items:center;gap:12px;white-space:nowrap;}
+.n3-terminal-title {font-size:15px;line-height:20px;font-weight:600;color:var(--n3-secondary);}
+.n3-terminal-readonly {font-size:12px;line-height:16px;font-weight:400;color:var(--n3-muted);}
+.st-key-dashboard-terminal-header [data-testid="stDownloadButton"] button {
+  box-sizing:border-box!important;position:relative!important;display:flex!important;
+  width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;
+  align-items:center!important;justify-content:center!important;padding:0!important;gap:0!important;
+  margin-top:7px!important;background:var(--n3-surface)!important;
+  color:var(--n3-secondary)!important;border:1px solid var(--n3-control-outline)!important;border-radius:4px!important;
+}
+.st-key-dashboard-terminal-header [data-testid="stDownloadButton"] button p {
+  position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;
+  clip-path:inset(50%)!important;white-space:nowrap!important;
+}
+.st-key-dashboard-terminal-header [data-testid="stDownloadButton"] button::before {width:20px!important;height:20px!important;}
+.st-key-dashboard-terminal-header [data-testid="stDownloadButton"] button:disabled {color:var(--n3-outline)!important;opacity:.65!important;}
+.st-key-dashboard-terminal-header [data-testid="stDownloadButton"] button:not(:disabled):hover {background:var(--n3-elevated)!important;color:var(--n3-text)!important;}
+.st-key-dashboard-terminal-header [data-testid="stDownloadButton"] button:focus-visible {outline:2px solid #79A9F5!important;outline-offset:2px!important;}
+.st-key-dashboard-terminal-section [data-testid="stMarkdownContainer"] {margin:0!important;padding:0!important;}
+.n3-terminal-flow {
+  position:relative;box-sizing:border-box;height:calc(var(--n3-terminal-height) - 50px);
+}
+.st-key-dashboard-terminal-section .n3-terminal-log {
+  box-sizing:border-box;height:100%;min-height:0;max-height:none;border:0;border-radius:0;
+  padding:12px 19px;white-space:normal;overflow-y:auto;overflow-x:hidden;
+  color:var(--n3-secondary);background:#0A0B0D;
+}
+.stApp .n3-terminal-event {font-family:"Cascadia Mono",Consolas,"Liberation Mono",monospace!important;
+  font-size:13px!important;line-height:19px!important;font-weight:400!important;
+  display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 3px;}
+.n3-terminal-event:last-child {margin-bottom:0;}
+.n3-terminal-event.is-emphasis {color:var(--n3-text);}
+.n3-terminal-event.is-detail {color:var(--n3-muted);}
+.n3-terminal-event.is-error {color:#E94B75;}
+.stApp .n3-terminal-empty {position:absolute;left:19px;right:19px;top:12px;pointer-events:none;
+  font:400 13px/19px "Cascadia Mono",Consolas,monospace!important;color:var(--n3-muted);}
+.n3-terminal-footer {display:flex;justify-content:space-between;align-items:flex-start;gap:14px;
+  color:var(--n3-muted);font-size:13px;line-height:18px;}
+.n3-terminal-format {font-size:12px;line-height:18px;white-space:nowrap;}
+@media(min-width:1024px) and (max-width:1365px) {
+  .st-key-dashboard-terminal-section {--n3-terminal-height:593px;}
+}
+@media(min-width:700px) and (max-width:1023px) {
+  .st-key-dashboard-terminal-section {--n3-terminal-height:540px;}
+}
+@media(max-width:699px) {
+  .st-key-dashboard-terminal-section {--n3-terminal-height:420px;}
+}
+@media(max-width:1365px) {
+  .n3-terminal-footer {flex-direction:column;gap:4px;}
+}
+@media(max-width:389px) {
+  .st-key-dashboard-terminal-header {padding-right:3px!important;}
+  .n3-terminal-heading {gap:8px;}
+}
+@media(min-width:1024px) and (max-height:767px) {
+  .st-key-dashboard-terminal-section {--n3-terminal-height:clamp(250px,calc(100dvh - 175px),613px);}
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -1913,17 +1995,40 @@ def _render_console(events: list[str], *, slot, message: str = "") -> None:
 
 
 def _render_logs(events: list[str], slots: dict, *, historical: bool = False,
-                 message: str = "") -> None:
+                 message: str = "", status: str = "running") -> None:
     _render_console(events, slot=slots["console"], message=message)
-    title = "Última execução" if historical else "Log da execução"
-    notice = f'<p class="n3-log-notice">{escape(message)}</p>' if message else ""
-    body = "\n".join(events)
+    rows = []
+    for line in events:
+        kind = ("is-emphasis" if line.startswith(("[GERAÇÃO]", "[FIM]")) else
+                "is-error" if line.startswith("[ERRO]") else
+                "is-detail" if line.startswith("[G") else "")
+        rows.append(f'<span class="n3-terminal-event {kind}">{escape(line)}</span>')
+    # O texto selecionável permanece integral e com separadores originais.
+    body = "\n".join(rows)
+    empty = (f'<span class="n3-terminal-empty" aria-hidden="true">{escape(message)}</span>'
+             if not events and message else "")
     slots["terminal"].markdown(
-        f'<section aria-label="{title}"><div class="churn-section-top"><h3>{title}</h3></div>'
-        f'{notice}<div class="n3-terminal-log" role="region" aria-label="Log cronológico" '
-        f'tabindex="0" data-n3-log-count="{len(events)}">{escape(body)}</div></section>',
+        '<div class="n3-terminal-flow">'
+        f'<div class="n3-terminal-log" role="region" aria-label="Log cronológico" '
+        f'tabindex="0" data-n3-log-count="{len(events)}">{body}</div>{empty}</div>',
         unsafe_allow_html=True,
     )
+    note = {
+        "idle": "Inicie a previsão para acompanhar os eventos em tempo real.",
+        "running": "A saída é atualizada em tempo real. O log completo estará disponível ao encerrar a execução.",
+        "complete": "Execução concluída. Baixe o log para consultar os detalhes.",
+        "stale": "Histórico da última execução válida. Recalcule a previsão para gerar um novo log.",
+        "invalid": "Corrija os campos indicados no cliente antes de iniciar a execução.",
+        "error": "Histórico parcial preservado. Baixe o log para diagnosticar a falha ou tente novamente.",
+    }[status]
+    if historical and status == "invalid":
+        note = "Dados inválidos. Histórico da última execução válida preservado."
+    slots["terminal_footer"].markdown(
+        f'<div class="n3-terminal-footer"><span>{escape(note)}</span>'
+        '<span class="n3-terminal-format">.log (UTF-8)</span></div>',
+        unsafe_allow_html=True,
+    )
+
 
 
 def _render_downloads(events: list[str], slots: dict, *, enabled: bool) -> None:
@@ -2152,7 +2257,7 @@ def _render_idle(slots: dict, *, status: str = "idle") -> None:
     _render_prediction_comparison(None, status, slot=slots["comparison"])
     message = ("Execução bloqueada pela validação dos dados."
                if status == "invalid" else "Aguardando início da execução.")
-    _render_logs([], slots, message=message)
+    _render_logs([], slots, message=message, status=status)
     _render_downloads([], slots, enabled=False)
     _render_chromosome(None, "Subconjunto indisponível", slot=slots["chromosome"])
     _history_chart([], slot=slots["chart"])
@@ -2170,7 +2275,7 @@ def _render_finished_run(run: dict, slots: dict) -> None:
     if historical:
         notice = ("[VALIDAÇÃO] Dados inválidos. Nenhuma nova execução iniciada."
                   if status == "invalid" else "[ESTADO] Dados alterados. Execução anterior.")
-    _render_logs(run["events"], slots, historical=historical, message=notice)
+    _render_logs(run["events"], slots, historical=historical, message=notice, status=status)
     _render_chromosome(run["chromosome"],
                        "Subconjunto anterior" if historical else "Subconjunto selecionado",
                        slot=slots["chromosome"], customer=run["customer"])
@@ -2316,7 +2421,7 @@ def _render_failed_attempt(attempt: dict, slots: dict) -> None:
     _render_workspace_heading("error", slot=slots["heading"])
     _render_prediction_comparison(None, "error", slot=slots["comparison"])
     _render_status("error", attempt, slot=slots["status"])
-    _render_logs(attempt["events"], slots)
+    _render_logs(attempt["events"], slots, status="error")
     _render_chromosome(attempt["chromosome"], "Análise de subconjunto", slot=slots["chromosome"],
                        customer=attempt["customer"])
     _history_chart(attempt["history"], slot=slots["chart"])
@@ -2467,8 +2572,13 @@ def _workspace_slots() -> dict:
                             log = st.empty()
                         console = st.empty()
         with terminal:
-            terminal_download = st.empty()
-            terminal_log = st.empty()
+            with st.container(key="dashboard-terminal-section", border=False):
+                with st.container(key="dashboard-terminal-card", border=False):
+                    with st.container(key="dashboard-terminal-header", border=False):
+                        st.markdown('<div class="n3-terminal-heading"><span class="n3-terminal-title">Saída do Python</span><span class="n3-terminal-readonly">Somente leitura</span></div>', unsafe_allow_html=True)
+                        terminal_download = st.empty()
+                    terminal_log = st.empty()
+                terminal_footer = st.empty()
         with metrics:
             metrics_slot = st.empty()
         with methodology:
@@ -2477,7 +2587,7 @@ def _workspace_slots() -> dict:
         "heading": heading, "comparison": comparison, "chart": chart,
         "chromosome": chromosome, "technical": technical, "status": status_slot,
         "console": console, "log": log,
-        "terminal": terminal_log, "terminal_download": terminal_download,
+        "terminal": terminal_log, "terminal_download": terminal_download, "terminal_footer": terminal_footer,
         "metrics": metrics_slot,
     }
 

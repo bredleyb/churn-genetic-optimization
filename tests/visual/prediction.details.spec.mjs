@@ -29,8 +29,10 @@ test('PR-T02 execução real, métricas, log integral UTF-8 e histórico', async
   const terminal=tabs.getByRole('tabpanel',{name:'Terminal'});
   const download=terminal.getByRole('button',{name:'Baixar log'});
   await expect(download).toBeDisabled();
+  await expect(terminal.locator('.n3-terminal-footer')).toContainText('A saída é atualizada em tempo real.');
   await expect(page.locator('.churn-workspace-heading')).toHaveAttribute('data-run-state','complete',{timeout:120000});
   await expect(download).toBeEnabled();
+  await expect(terminal.locator('.n3-terminal-footer')).toContainText('Execução concluída.');
   const logRegion=page.locator('.n3-terminal-log');
   const log=await logRegion.textContent();
   // O Terminal acompanha o final. Interação real de teclado deve suspender
@@ -69,6 +71,7 @@ test('PR-T02 execução real, métricas, log integral UTF-8 e histórico', async
   await expect(page.locator('.n3-metrics-header h3')).toHaveText('Métricas · execução anterior');
   await tabs.getByRole('tab',{name:'Terminal',exact:true}).click();
   await expect(logRegion).toHaveText(log);
+  await expect(terminal.locator('.n3-terminal-footer')).toContainText('Histórico da última execução válida.');
   await expect.poll(()=>logRegion.evaluate(el=>el.scrollTop)).toBeLessThanOrEqual(4);
   // Ao voltar ao final, o acompanhamento fica novamente disponível.
   await logRegion.focus();
