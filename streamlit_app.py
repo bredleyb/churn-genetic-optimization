@@ -1268,6 +1268,56 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 @media(max-width:1365px) {
   .n3-status-progress::before,.n3-status-stat::before {display:none;}
 }
+/* I7.4: gráfico 4:2 / 5:182 e variantes compactas.
+   Área de desenho de 124 px, com 5 níveis e 4 guias verticais. */
+.st-key-dashboard-analysis-section .churn-chart {
+  box-sizing:border-box;position:relative;height:173px;min-height:173px;
+  background:var(--n3-surface);border:1px solid var(--n3-surface-alt);
+  border-radius:6px;padding:0;display:block;
+  --n3-chart-inset:13px;--n3-chart-right:19px;--n3-chart-top:37px;
+}
+.st-key-dashboard-analysis-section .churn-chart .churn-section-top {
+  position:absolute;top:10px;left:19px;right:19px;
+  height:20px;min-height:20px;margin:0;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:12px;
+}
+.st-key-dashboard-analysis-section .churn-chart .churn-section-top h3 {
+  font-size:15px!important;font-weight:600;line-height:20px!important;min-width:0;
+}
+.n3-chart-legend {display:flex;align-items:center;gap:24px;flex:none;font-size:13px;line-height:17px;font-weight:400;color:var(--n3-muted);}
+.n3-chart-legend span {gap:8px;white-space:nowrap;}
+.n3-chart-legend i {width:24px;height:2px;}
+.st-key-dashboard-analysis-section .churn-chart-plot {
+  position:absolute;top:var(--n3-chart-top);left:var(--n3-chart-inset);right:var(--n3-chart-right);
+  height:124px;display:flex;gap:3px;
+}
+.churn-chart-axis-y {
+  position:relative;width:33px;flex:0 0 33px;height:86.2px;
+  margin:8.9px 0 0;padding:0;display:block;
+  font-size:12px;line-height:15px;color:var(--n3-muted);
+}
+.churn-chart-axis-y span {left:0;right:auto;line-height:15px;}
+.churn-chart-plot-main {position:relative;min-width:0;flex:1;height:124px;padding:0;}
+.churn-chart-svg {position:absolute;left:0;top:8.9px;width:100%;height:86.2px;min-height:0;overflow:visible;}
+.churn-chart-grid line {stroke:var(--n3-line);stroke-width:1;opacity:.45;vector-effect:non-scaling-stroke;}
+.churn-chart-line {stroke-width:2;}
+.churn-chart-line.n3-f1-line {stroke-width:2;stroke-dasharray:5 4;}
+.churn-chart-axis-x {
+  top:109px;bottom:auto;left:0;right:0;height:15px;margin:0;
+  font-size:12px;line-height:15px;color:var(--n3-secondary);
+}
+.churn-chart-axis-x span:first-child,.churn-chart-axis-x span:last-child {transform:translateX(-50%);}
+.n3-chart-point circle {visibility:hidden;}
+.n3-chart-point[data-n3-tip-open="true"] circle,.n3-chart-point:focus-visible circle {visibility:visible;}
+@media(max-width:1365px) {
+  .st-key-dashboard-analysis-section .churn-chart {
+    height:196px;min-height:196px;--n3-chart-inset:14px;--n3-chart-right:20px;--n3-chart-top:61px;
+  }
+  .st-key-dashboard-analysis-section .churn-chart .churn-section-top {
+    top:11px;left:20px;right:20px;height:43px;min-height:43px;
+    flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;
+  }
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -1751,7 +1801,8 @@ def _history_chart(history: list[dict], *, slot, historical: bool = False) -> No
     floor = math.floor(lower * 50) / 50
     ceiling = math.ceil(upper * 50) / 50
     total = GeneticConfig().generations
-    def x(generation): return 1000 * (generation - 1) / max(1, total - 1)
+    # Âncoras da referência: 0,5% e 99,2% da área de coordenadas.
+    def x(generation): return 5 + 987 * (generation - 1) / max(1, total - 1)
     def y(value): return 240 * (1 - (value - floor) / (ceiling - floor))
     def points(index):
         return " ".join(f'{x(row[0]):.2f},{y(row[index]):.2f}' for row in series)
@@ -1763,7 +1814,7 @@ def _history_chart(history: list[dict], *, slot, historical: bool = False) -> No
     for generation, f1, fitness in series:
         heading = f"Geração {generation}"
         body = f"F1 (CV): {f1:.4f} · Fitness: {fitness:.4f}".replace(".", ",")
-        half = 500 / max(1, total - 1)
+        half = 493.5 / max(1, total - 1)
         left, right = max(0, x(generation) - half), min(1000, x(generation) + half)
         markers.append(
             f'<g class="n3-chart-point" tabindex="0" role="img" '
@@ -1774,13 +1825,17 @@ def _history_chart(history: list[dict], *, slot, historical: bool = False) -> No
             f'<circle cx="{x(generation):.2f}" cy="{y(f1):.2f}" r="3" fill="#A6A9AE"/></g>'
         )
     grid = ''.join(f'<line x1="0" y1="{i*60}" x2="1000" y2="{i*60}"/>' for i in range(5))
-    title = "Evolução da seleção genética · execução anterior" if historical else "Evolução da seleção genética"
+    grid += ''.join(
+        f'<line class="n3-chart-grid-vertical" x1="{x(g):.2f}" x2="{x(g):.2f}" y1="-9.5" y2="249.5"/>'
+        for g in (1, 5, 10, total)
+    )
+    title = "Evolução · execução anterior" if historical else "Evolução da seleção genética"
     labels = "".join(
         f'<span style="top:{(4-tick)*25}%">{(floor + (ceiling-floor)*tick/4):.2f}</span>'.replace(
             f'{(floor + (ceiling-floor)*tick/4):.2f}', f'{(floor + (ceiling-floor)*tick/4):.2f}'.replace(".", ","))
         for tick in range(4, -1, -1)
     )
-    x_labels = "".join(f'<span style="left:{100*(g-1)/max(1,total-1):.5f}%">{g}</span>'
+    x_labels = "".join(f'<span style="left:{x(g)/10:.5f}%">{g}</span>'
                        for g in (1, 5, 10, total))
     markup = (
         '<section class="churn-chart" aria-label="Evolução do F1 e fitness em validação cruzada">'
