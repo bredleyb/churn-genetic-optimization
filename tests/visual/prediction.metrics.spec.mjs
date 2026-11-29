@@ -18,7 +18,7 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
       rows:Array.from(t.tBodies[0].rows,tr=>({height:tr.getBoundingClientRect().height,
         cells:Array.from(tr.cells,c=>({width:c.getBoundingClientRect().width,height:c.getBoundingClientRect().height}))}))
     })));
-    const headings=await root.locator('.n3-metrics-group > h4').evaluateAll(nodes=>nodes.map(el=>{
+    const headings=await root.locator('.n3-metrics-group h4.n3-metrics-section').evaluateAll(nodes=>nodes.map(el=>{
       const s=getComputedStyle(el);
       return {text:el.textContent,height:el.getBoundingClientRect().height,paddingTop:s.paddingTop,paddingBottom:s.paddingBottom,boxSizing:s.boxSizing,lineHeight:s.lineHeight};
     }));
@@ -53,7 +53,23 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
     }
     if(desktop){
       const panel=tabs.getByRole('tabpanel',{name:'Métricas',exact:true});
-      expect(await panel.evaluate(el=>el.scrollHeight-el.clientHeight),'rolagem desnecessária em desktop').toBeLessThanOrEqual(1);
+      const visibility=await panel.evaluate(el=>{
+        el.scrollTop=0;
+        const summary=el.querySelector('.n3-metrics-summary').getBoundingClientRect();
+        const ancestors=[];
+        for(let node=el;node&&node.closest('.st-key-dashboard-workspace');node=node.parentElement){
+          const rect=node.getBoundingClientRect(),style=getComputedStyle(node);
+          ancestors.push({name:node.getAttribute('data-testid'),top:rect.top,bottom:rect.bottom,
+            overflowY:style.overflowY,clientHeight:node.clientHeight,scrollHeight:node.scrollHeight});
+        }
+        return {distance:el.scrollHeight-el.clientHeight,summaryBottom:summary.bottom,ancestors};
+      });
+      await info.attach('I79-visibilidade-desktop',{body:JSON.stringify(visibility,null,2),contentType:'application/json'});
+      expect(visibility.distance,'rolagem desnecessária em desktop').toBeLessThanOrEqual(1);
+      for(const ancestor of visibility.ancestors.filter(a=>['hidden','auto','scroll','clip'].includes(a.overflowY))){
+        expect(visibility.summaryBottom,'síntese dentro do recorte '+ancestor.name).toBeLessThanOrEqual(ancestor.bottom+1);
+      }
+      await expect(root.locator('.n3-metrics-summary')).toBeInViewport({ratio:1});
     }
     for(const table of await tables.all()){
       const first=table.locator('tbody tr').first(),cells=await first.locator('td').all();

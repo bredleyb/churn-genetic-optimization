@@ -1655,6 +1655,22 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 }
 /* I7.9 — Métricas: 197:288, 334:10804, 334:11057, 334:11310 e 364:54832.
    Colunas compartilhadas e cabeçalhos semânticos mesmo quando ocultos. */
+/* O Markdown nativo aplica margin-bottom:-1rem. No trace de 1366 px,
+   a caixa da síntese termina em y=733, mas a superfície corta em y=717.
+   Remover a margem negativa somente no conteúdo das métricas. */
+.st-key-dashboard-prediction-tabs [data-testid="stMarkdownContainer"]:has(.n3-metrics) {
+  margin:0!important;padding:0!important;
+}
+/* O grupo React Aria é o pai efetivo das abas, observado no trace.
+   Quando Métricas está ativa, delimitar a rolagem pela altura real do painel. */
+@media(min-width:1024px) {
+  .st-key-dashboard-prediction-tabs [data-testid="stTabs"] > [data-orientation="horizontal"]:has(> [role="tabpanel"] .n3-metrics) {
+    flex:1 1 auto!important;min-height:0!important;height:100%!important;overflow:hidden!important;
+  }
+  .st-key-dashboard-prediction-tabs [role="tabpanel"]:has(.n3-metrics) {
+    box-sizing:border-box!important;flex:1 1 auto!important;min-height:0!important;
+  }
+}
 .stApp .n3-metrics {
   display:flex;flex-direction:column;gap:12px;min-width:0;
   --n3-metric-col-base:220px;--n3-metric-col-gen:220px;
