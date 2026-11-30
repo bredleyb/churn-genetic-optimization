@@ -17,7 +17,7 @@ from src.evaluation import evaluate_test
 from src.genetic import GeneticConfig, select_features
 from src.model import build_classifier, evaluate_cv
 from src.prediction import predict_customer
-from src.panel_values import (generation_series, impact_values, log_bytes, metric_sections,
+from src.panel_values import (chromosome_title, generation_series, impact_values, log_bytes, metric_sections,
                               probability_values, status_values)
 from src.workflow_state import (
     fail_attempt, finish_search, new_attempt, record_evaluation,
@@ -1403,6 +1403,21 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   flex:0 0 16px;width:16px;height:16px;transform:rotate(-90deg);
 }
 .n3-impact .n3-workspace-link:hover {color:var(--n3-text)!important;text-decoration:underline;}
+/* I8.1 — nomenclatura e identificação temporal dos cartões. */
+.n3-history-note {
+  font-size:12px;line-height:16px;font-weight:400;color:var(--n3-muted);
+  white-space:nowrap;text-align:right;
+}
+.churn-chromosome > .n3-history-note,.n3-impact > .n3-history-note {
+  position:absolute;top:40px;right:19px;
+}
+.n3-chart-history-note {margin-left:auto;flex:none;}
+.n3-history-short {display:none;}
+@media(max-width:1365px) {
+  .churn-chart .n3-chart-history-note {position:absolute;top:2px;right:0;margin:0;}
+  .n3-history-full {display:none;}
+  .n3-history-short {display:inline;}
+}
 /* I7.7 — Monitor, frames 4:2 / 5:63 / 5:182 e variantes.
    Cabeçalho de 32 px, console de 132 px; rolagem exclusivamente interna. */
 .st-key-dashboard-selection-section .st-key-dashboard-monitor-section {
@@ -2338,8 +2353,20 @@ def _render_metrics(run: dict | None, slots: dict, *, historical: bool = False) 
     _render_technical(run, slot=slots["metrics"], historical=historical, link_metrics=False)
 
 
-def _render_chromosome(chromosome: tuple[int, ...] | None, title: str, *, slot,
-                       customer: dict | None = None) -> None:
+def _historical_note(historical: bool, *, chart: bool = False) -> str:
+    """Nota independente do título; abreviação visual no gráfico compacto."""
+    if not historical:
+        return ""
+    if chart:
+        return ('<span class="n3-history-note n3-chart-history-note" aria-label="Execução anterior">'
+                '<span class="n3-history-full">Execução anterior</span>'
+                '<span class="n3-history-short">Histórico</span></span>')
+    return '<span class="n3-history-note">Execução anterior</span>'
+
+
+def _render_chromosome(chromosome: tuple[int, ...] | None, status: str, *, slot,
+                       customer: dict | None = None, historical: bool = False) -> None:
+    title = chromosome_title(status, chromosome)
     bits = []
     for i, name in enumerate(FEATURE_COLUMNS):
         bit = None if chromosome is None else int(chromosome[i])
@@ -2362,7 +2389,8 @@ def _render_chromosome(chromosome: tuple[int, ...] | None, title: str, *, slot,
               f'<div class="churn-section-top"><h3>{escape(title)}</h3>'
               + _info_tooltip("Subconjunto", "Cada gene representa uma característica (1 = incluída; 0 = excluída). A grade mostra o candidato em avaliação e, ao final, o melhor encontrado por fitness: F1 médio em validação cruzada menos a penalização por quantidade de características. A busca não garante o ótimo global. — indica ausência de candidato.")
               + '</div>'
-              f'<div class="churn-bits"><div class="churn-gene-row">{"".join(bits[:10])}</div>'
+              + _historical_note(historical)
+              + f'<div class="churn-bits"><div class="churn-gene-row">{"".join(bits[:10])}</div>'
               f'<div class="churn-gene-row">{"".join(bits[10:])}</div></div>'
               '<div class="churn-chromosome-note">'
               '<span class="churn-gene-key"><span class="churn-gene-sample is-on">1</span>caract. incluída</span>'
@@ -2409,7 +2437,7 @@ def _history_chart(history: list[dict], *, slot, historical: bool = False) -> No
         f'<line class="n3-chart-grid-vertical" x1="{x(g):.2f}" x2="{x(g):.2f}" y1="-9.5" y2="249.5"/>'
         for g in (1, 5, 10, total)
     )
-    title = "Evolução · execução anterior" if historical else "Evolução da seleção genética"
+    title = "Desempenho por geração"
     labels = "".join(
         f'<span style="top:{(4-tick)*25}%">{(floor + (ceiling-floor)*tick/4):.2f}</span>'.replace(
             f'{(floor + (ceiling-floor)*tick/4):.2f}', f'{(floor + (ceiling-floor)*tick/4):.2f}'.replace(".", ","))
@@ -2420,7 +2448,8 @@ def _history_chart(history: list[dict], *, slot, historical: bool = False) -> No
     markup = (
         '<section class="churn-chart" aria-label="Evolução do F1 e fitness em validação cruzada">'
         f'<div class="churn-section-top"><h3>{title}</h3>'
-        '<div class="n3-chart-legend"><span><i class="n3-f1-key"></i>F1 (CV)</span><span><i></i>Fitness</span></div></div>'
+        + _historical_note(historical, chart=True)
+        + '<div class="n3-chart-legend"><span><i class="n3-f1-key"></i>F1 (CV)</span><span><i></i>Fitness</span></div></div>'
         '<div class="churn-chart-plot"><div class="churn-chart-axis-y">' + labels +
         '</div><div class="churn-chart-plot-main">'
         '<svg class="churn-chart-svg" viewBox="0 0 1000 240" preserveAspectRatio="none" '
@@ -2441,12 +2470,13 @@ def _render_impact(run: dict | None, *, slot, historical: bool = False) -> None:
         value = values[key]
         display = "—" if value is None else f"{value:+.{decimals}f}".replace(".", ",").replace("-", "−")
         rows.append(f'<div class="churn-metric"><dt>{label}</dt><dd>{display}</dd></div>')
-    title = "Impacto · execução anterior" if historical else "Impacto da seleção"
+    title = "Diferenças entre modelos"
     slot.markdown(
         f'<section class="n3-impact" aria-label="{title}"><div class="churn-section-top"><h3>{title}</h3>'
         + _info_tooltip("Impacto da seleção", "No conjunto de teste, Δ = genético − referência.\nF1-score e recall (p.p.): quedas indicam perda de desempenho.\nFalsos negativos: aumento indica mais cancelamentos não identificados.")
         + '</div>'
-        f'<dl class="churn-metrics">{"".join(rows)}</dl>'
+        + _historical_note(historical)
+        + f'<dl class="churn-metrics">{"".join(rows)}</dl>'
         '<div class="n3-impact-divider" aria-hidden="true"></div>'
         '<a class="n3-workspace-link" href="#n3-workspace-metrics" data-n3-prediction-tab="Métricas">Ver métricas completas'
         + carbon_icon("chevron--down") + '</a></section>',
@@ -2565,10 +2595,12 @@ def _render_idle(slots: dict, *, status: str = "idle") -> None:
     _render_status(status, None, slot=slots["status"])
     _render_prediction_comparison(None, status, slot=slots["comparison"])
     message = ("Execução bloqueada pela validação dos dados."
-               if status == "invalid" else "Aguardando início da execução.")
+               if status == "invalid" else
+               "Não foi possível concluir a execução." if status == "error" else
+               "Aguardando início da execução.")
     _render_logs([], slots, message=message, status=status)
     _render_downloads([], slots, enabled=False)
-    _render_chromosome(None, "Subconjunto indisponível", slot=slots["chromosome"])
+    _render_chromosome(None, status, slot=slots["chromosome"])
     _history_chart([], slot=slots["chart"])
     _render_metrics(None, slots)
 
@@ -2585,9 +2617,8 @@ def _render_finished_run(run: dict, slots: dict) -> None:
         notice = ("[VALIDAÇÃO] Dados inválidos. Nenhuma nova execução iniciada."
                   if status == "invalid" else "[ESTADO] Dados alterados. Execução anterior.")
     _render_logs(run["events"], slots, historical=historical, message=notice, status=status)
-    _render_chromosome(run["chromosome"],
-                       "Subconjunto anterior" if historical else "Subconjunto selecionado",
-                       slot=slots["chromosome"], customer=run["customer"])
+    _render_chromosome(run["chromosome"], status, slot=slots["chromosome"],
+                       customer=run["customer"], historical=historical)
     _history_chart(run["history"], slot=slots["chart"], historical=historical)
     _render_metrics(run, slots, historical=historical)
     _render_downloads(run["events"], slots, enabled=not st.session_state.get("prediction_running", False))
@@ -2603,8 +2634,7 @@ def _execute_full_workflow(customer: dict, slots: dict) -> None:
     history = attempt["history"]
     _render_prediction_comparison(None, "running", slot=slots["comparison"])
     _render_status("running", attempt, slot=slots["status"], phase="Preparando os dados")
-    _render_chromosome(None, "Subconjunto indisponível",
-                       slot=slots["chromosome"])
+    _render_chromosome(None, "running", slot=slots["chromosome"])
     _history_chart([], slot=slots["chart"])
     _render_metrics(None, slots)
     _render_downloads([], slots, enabled=False)
@@ -2631,7 +2661,7 @@ def _execute_full_workflow(customer: dict, slots: dict) -> None:
             chromosome = tuple(int(bit) for bit in record["cromossomo"])
             _render_chromosome(
                 chromosome,
-                f"Geração {record['geracao']} · indivíduo {record['individuo']}",
+                "running",
                 slot=slots["chromosome"], customer=attempt["customer"],
             )
         log(format_evaluation_line(record))
@@ -2731,7 +2761,7 @@ def _render_failed_attempt(attempt: dict, slots: dict) -> None:
     _render_prediction_comparison(None, "error", slot=slots["comparison"])
     _render_status("error", attempt, slot=slots["status"])
     _render_logs(attempt["events"], slots, status="error")
-    _render_chromosome(attempt["chromosome"], "Análise de subconjunto", slot=slots["chromosome"],
+    _render_chromosome(attempt["chromosome"], "error", slot=slots["chromosome"],
                        customer=attempt["customer"])
     _history_chart(attempt["history"], slot=slots["chart"])
     _render_metrics(None, slots)
@@ -2956,8 +2986,7 @@ def main() -> None:
                 elif st.session_state.get("workflow_run") is not None:
                     _render_finished_run(st.session_state["workflow_run"], slots)
                 elif st.session_state.get("prediction_error"):
-                    _render_idle(slots)
-                    _render_workspace_heading("error", slot=slots["heading"])
+                    _render_idle(slots, status="error")
                     slots["technical"].error(st.session_state["prediction_error"])
                 else:
                     _render_idle(slots)

@@ -1,6 +1,6 @@
 """Indicadores da tentativa e probabilidades exibidas no painel."""
 import pytest
-from src.panel_values import probability_values, status_values
+from src.panel_values import chromosome_title, probability_values, status_values
 
 
 def test_initial_status_has_no_invented_measurements():
@@ -85,3 +85,20 @@ def test_export_is_exact_utf8_and_empty_without_events():
     events = ["[EXECUÇÃO] Processamento iniciado.", "[ERRO] Não foi possível concluir."]
     assert log_bytes(events).decode("utf-8") == "\n".join(events) + "\n"
     assert log_bytes([]) == b""
+
+
+
+@pytest.mark.parametrize("status,has_candidate,expected", [
+    ("idle", False, "Cromossomos"),
+    ("running", False, "Cromossomos"),
+    ("running", True, "Cromossomos em avaliação"),
+    ("complete", True, "Cromossomo selecionado"),
+    ("stale", True, "Cromossomo selecionado"),
+    ("invalid", True, "Cromossomo selecionado"),
+    ("invalid", False, "Cromossomo indisponível"),
+    ("error", True, "Último cromossomo avaliado"),
+    ("error", False, "Cromossomo indisponível"),
+])
+def test_chromosome_title_by_state(status, has_candidate, expected):
+    chromosome = (1,) + (0,) * 18 if has_candidate else None
+    assert chromosome_title(status, chromosome) == expected

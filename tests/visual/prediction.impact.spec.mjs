@@ -33,6 +33,8 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
     near(action.width,r.width-40,'largura ação',1);
     await expect(card).toHaveCSS('background-color','rgb(14, 16, 19)');
     await expect(card).toHaveCSS('border-color','rgb(40, 42, 45)');
+    await expect(card.locator('h3')).toHaveText('Diferenças entre modelos');
+    await expect(card.locator('.n3-history-note')).toHaveCount(0);
     await expect(card.locator('dd')).toHaveText(['—','—','—']);
     await expect(card.locator('dt')).toHaveText(['Δ F1-score','Δ Recall (p.p.)','Δ Falsos neg.']);
     await info.attach('I76-impacto-'+size.width,{body:await card.screenshot({animations:'disabled'}),contentType:'image/png'});

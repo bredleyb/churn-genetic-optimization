@@ -25,6 +25,8 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
     near(axis.top-r.top,desktop?147:171,'rótulos gerações',1);
     await expect(chart).toHaveCSS('background-color','rgb(14, 16, 19)');
     await expect(chart).toHaveCSS('border-color','rgb(40, 42, 45)');
+    await expect(chart.locator('h3')).toHaveText('Desempenho por geração');
+    await expect(chart.locator('.n3-history-note')).toHaveCount(0);
     await expect(chart.locator('.churn-chart-grid line')).toHaveCount(9);
     await expect(chart.locator('.n3-chart-grid-vertical')).toHaveCount(4);
     await expect(chart.locator('.churn-chart-axis-x span')).toHaveText(['1','5','10','15']);

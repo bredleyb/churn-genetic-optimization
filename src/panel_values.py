@@ -22,6 +22,19 @@ def status_values(data: dict | None, *, now: float) -> dict:
     }
 
 
+def chromosome_title(status: str, chromosome: tuple[int, ...] | None) -> str:
+    """Título semântico da grade, independente da indicação temporal."""
+    if status == "error":
+        return "Último cromossomo avaliado" if chromosome is not None else "Cromossomo indisponível"
+    if status == "running":
+        return "Cromossomos em avaliação" if chromosome is not None else "Cromossomos"
+    if status == "idle":
+        return "Cromossomos"
+    if status in {"complete", "stale", "invalid"}:
+        return "Cromossomo selecionado" if chromosome is not None else "Cromossomo indisponível"
+    raise ValueError(f"Estado de cromossomo desconhecido: {status}")
+
+
 def probability_values(entry: dict | None) -> tuple[float | None, str, str]:
     if entry is None:
         return None, "", ""

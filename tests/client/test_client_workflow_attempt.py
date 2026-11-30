@@ -82,3 +82,27 @@ def test_failed_search_keeps_observed_candidate_and_generation(client_app, monke
     assert attempt["search_started_at"] is None
     assert ui.session_state["workflow_run"] is None
     assert ui.session_state["prediction_running"] is False
+
+
+
+def test_chromosome_rendering_uses_state_and_separate_history_note(client_app):
+    app, ui = client_app
+    chromosome = (1,) + (0,) * 18
+    for status, candidate, historical, expected in (
+        ("idle", None, False, "Cromossomos"),
+        ("running", None, False, "Cromossomos"),
+        ("running", chromosome, False, "Cromossomos em avaliação"),
+        ("complete", chromosome, False, "Cromossomo selecionado"),
+        ("stale", chromosome, True, "Cromossomo selecionado"),
+        ("invalid", chromosome, True, "Cromossomo selecionado"),
+        ("invalid", None, False, "Cromossomo indisponível"),
+        ("error", chromosome, False, "Último cromossomo avaliado"),
+        ("error", None, False, "Cromossomo indisponível"),
+    ):
+        slot = ui.empty()
+        app._render_chromosome(candidate, status, slot=slot, historical=historical)
+        markup, = slot.markup
+        assert f"<h3>{expected}</h3>" in markup
+        assert ('class="n3-history-note"' in markup) is historical
+        assert markup.count('class="churn-bit ') == 19
+        assert markup.count('class="churn-bit is-unavailable"') == (19 if candidate is None else 0)
