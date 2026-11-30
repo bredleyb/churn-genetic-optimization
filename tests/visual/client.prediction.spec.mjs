@@ -174,14 +174,14 @@ test('CL-B03 integração real: cálculo, conclusão, legenda e dados alterados'
     await firstGene.scrollIntoViewIfNeeded();
     await firstGene.focus();
     await expect(page.getByRole('tooltip')).toContainText('Gene 1');
-    await expect(page.getByRole('tooltip')).toContainText('Valor:');
+    await expect(page.getByRole('tooltip')).toContainText('Valor do cliente');
     await page.keyboard.press('Escape');
     await expect(page.getByRole('tooltip')).toBeHidden();
     const firstPoint=page.locator('.n3-chart-point').first();
     await firstPoint.scrollIntoViewIfNeeded();
     await firstPoint.focus();
     await expect(page.getByRole('tooltip')).toContainText('Geração 1');
-    await expect(page.getByRole('tooltip')).toContainText('Fitness:');
+    await expect(page.getByRole('tooltip')).toContainText('Fitness');
     await page.keyboard.press('Escape');
     // Cada região analítica deve expor seu conteúdo real por foco e fechar
     // sem deixar outro tooltip ou descrição ativa.
@@ -195,7 +195,56 @@ test('CL-B03 integração real: cálculo, conclusão, legenda e dados alterados'
         await target.focus();
         if(!await tip.isVisible()) await page.keyboard.press('Enter');
         await expect(tip.locator('strong')).toContainText(prefix+' '+(i+1));
-        await expect(tip.locator('p')).toHaveText(await target.getAttribute('data-n3-tip-body'));
+        const fields=JSON.parse(await target.getAttribute('data-n3-tip-fields'));
+        await expect(tip.locator('.n3-tip-label')).toHaveText(fields.map(p=>p[0]));
+        await expect(tip.locator('.n3-tip-value')).toHaveText(fields.map(p=>p[1]));
+        await expect(tip).toHaveCSS('width','220px');
+        await expect(tip.locator('strong')).toHaveCSS('font-size','13px');
+        await expect(tip.locator('strong')).toHaveCSS('font-weight','600');
+        for(const label of await tip.locator('.n3-tip-label').all()){
+          await expect(label).toHaveCSS('font-size','12px');
+          await expect(label).toHaveCSS('line-height','16px');
+          await expect(label).toHaveCSS('font-weight','400');
+          await expect(label).toHaveCSS('color','rgb(183, 183, 183)');
+        }
+        for(const value of await tip.locator('.n3-tip-value').all()){
+          await expect(value).toHaveCSS('font-size','13px');
+          await expect(value).toHaveCSS('line-height','18px');
+          await expect(value).toHaveCSS('font-weight','500');
+          await expect(value).toHaveCSS('color','rgb(245, 245, 245)');
+        }
+        const box=await tip.boundingBox(), viewport=page.viewportSize();
+        expect(box.x).toBeGreaterThanOrEqual(7);
+        expect(box.y).toBeGreaterThanOrEqual(7);
+        expect(box.x+box.width).toBeLessThanOrEqual(viewport.width-7);
+        expect(box.y+box.height).toBeLessThanOrEqual(viewport.height-7);
+        expect(await tip.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThanOrEqual(1);
+        const geometry=await tip.evaluate(el=>{
+          const r=n=>n.getBoundingClientRect();
+          const box=r(el), rows=[r(el.querySelector('strong')),...[...el.querySelectorAll('.n3-tooltip-body p')].map(r)];
+          return {left:rows.map(p=>p.left-box.left),top:rows[0].top-box.top,
+            gaps:rows.slice(1).map((p,i)=>p.top-rows[i].bottom),bottom:box.bottom-rows.at(-1).bottom};
+        });
+        expect(geometry.left).toEqual(Array(5).fill(12));
+        expect(geometry.top).toBe(8);
+        expect(geometry.gaps).toEqual([2,2,2,2]);
+        expect(geometry.bottom).toBe(8);
+        if(prefix==='Geração'||i===4)expect(box.height).toBe(110);
+        if(prefix==='Gene'){
+          expect(fields[0][0]).toBe('Valor do cliente');
+          expect(fields[1]).toEqual(['Participação no modelo',(await target.textContent())==='1'?'Incluída (1)':'Excluída (0)']);
+          if(i===4)expect(fields[0][1]).toBe('3 meses');
+          if(i===17)expect(fields[0][1]).toBe('95,50');
+          if(i===18)expect(fields[0][1]).toBe('286,50');
+        }else{
+          expect(fields.map(p=>p[0])).toEqual(['F1-score (CV)','Fitness']);
+          for(const [,v] of fields)expect(v).toMatch(/^-?\d+,\d{4,6}$/);
+          expect(240*(.62-Number(fields[0][1].replace(',','.')))/.06).toBeCloseTo(coordinates.f1[i][1],1);
+          expect(240*(.62-Number(fields[1][1].replace(',','.')))/.06).toBeCloseTo(coordinates.fitness[i][1],1);
+        }
+        if((prefix==='Gene'&&[4,16,17,18].includes(i))||(prefix==='Geração'&&[0,14].includes(i))){
+          await info.attach('I85-'+prefix+'-'+(i+1),{body:await tip.screenshot({animations:'disabled'}),contentType:'image/png'});
+        }
         await expect(page.locator('[data-n3-tip-open="true"]')).toHaveCount(1);
         await page.keyboard.press('Escape');
         await expect(tip).toBeHidden();
@@ -228,11 +277,39 @@ test('CL-B03 integração real: cálculo, conclusão, legenda e dados alterados'
     await expect(button).toBeEnabled();
     await ensureNoException(page);
     await screenshot(page,info,'CL-B03-dados-alterados');
+    const historicGene=page.locator('.churn-bit').nth(4);
+    await historicGene.scrollIntoViewIfNeeded({timeout:10000});
+    await historicGene.focus({timeout:10000});
+    await expect(tip.locator('.n3-tip-value').first()).toHaveText('3 meses');
+    await page.keyboard.press('Escape');
+    await expect(tip).toBeHidden();
     // Voltar ao snapshot recupera as previsões sem nova execução.
     await replaceMonths(page,3);
     await expect(page.locator('.churn-workspace-heading')).toHaveAttribute('data-run-state','complete');
     await expect(page.locator('.churn-prediction-value')).toHaveText(['82,04%','76,66%']);
     await expect(page.locator('.n3-status .n3-subset-count')).toHaveText('121');
     await expect(button).toBeEnabled();
+    // Reutilizar o snapshot real, sem novo treinamento, para testar os dois
+    // formatos analíticos em viewport desktop e nas duas variantes móveis.
+    for(const size of [{width:1366,height:768},{width:390,height:844},{width:320,height:720}]){
+      await page.setViewportSize(size);
+      for(const [selector,index,title] of [['.churn-bit',4,'Gene 5 · Tempo como cliente'],['.n3-chart-point',14,'Geração 15']]){
+        const target=page.locator(selector).nth(index);
+        await target.scrollIntoViewIfNeeded({timeout:10000});
+        await target.focus({timeout:10000});
+        if(!await tip.isVisible())await page.keyboard.press('Enter');
+        await expect(tip.locator('strong')).toHaveText(title);
+        const rect=await tip.boundingBox();
+        expect(rect.width).toBe(220);
+        expect(rect.height).toBe(110);
+        expect(rect.x).toBeGreaterThanOrEqual(7);
+        expect(rect.y).toBeGreaterThanOrEqual(7);
+        expect(rect.x+rect.width).toBeLessThanOrEqual(size.width-7);
+        expect(rect.y+rect.height).toBeLessThanOrEqual(size.height-7);
+        await info.attach('I85-'+selector.slice(1)+'-'+size.width,{body:await tip.screenshot({animations:'disabled'}),contentType:'image/png'});
+        await page.keyboard.press('Escape');
+        await expect(tip).toBeHidden();
+      }
+    }
     await ensureNoException(page);
   });

@@ -129,3 +129,13 @@ def test_generation_axis_ticks_are_equidistant_and_contain_both_series(series, e
 def test_generation_axis_ticks_reject_nonfinite_values(value):
     with pytest.raises(ValueError, match="não finita"):
         generation_axis_ticks([(1, .60, value)])
+
+
+
+@pytest.mark.parametrize("value,expected", [
+    (.6059, "0,6059"), (.596442, "0,596442"), (.605910, "0,60591"),
+    (0.0, "0,0000"), (1.0, "1,0000"), (-.02, "-0,0200"),
+])
+def test_generation_measurement_label_preserves_recorded_precision(value, expected):
+    from src.panel_values import generation_measurement_label
+    assert generation_measurement_label(value) == expected

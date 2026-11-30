@@ -3,6 +3,7 @@
 Execute: python -m streamlit run streamlit_app.py
 """
 
+import json
 from html import escape
 from pathlib import Path
 from time import perf_counter
@@ -16,7 +17,7 @@ from src.evaluation import evaluate_test
 from src.genetic import GeneticConfig, select_features
 from src.model import build_classifier, evaluate_cv
 from src.prediction import predict_customer
-from src.panel_values import (chromosome_title, generation_axis_ticks, generation_series,
+from src.panel_values import (chromosome_title, generation_axis_ticks, generation_measurement_label, generation_series,
                               impact_values, log_bytes, metric_sections, probability_values, status_values)
 from src.workflow_state import (
     fail_attempt, finish_search, new_attempt, record_evaluation,
@@ -42,6 +43,7 @@ from src.ui_data import (
     form_errors,
     format_evaluation_line,
     format_generation_line,
+    gene_value_label,
     label_for,
     load_profile,
     model_input,
@@ -973,6 +975,10 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 .n3-tooltip[data-kind="info"][data-variant="summary"] {width:270px;}
 .n3-tooltip p {font:inherit;margin:0;white-space:pre-line;}
 .n3-tooltip[data-kind="info"] p + p {margin-top:16px;}
+/* I8.5 — campos analíticos em linhas independentes, conforme 392:82632 / 392:82635. */
+.n3-tooltip[data-kind="analytic"] .n3-tooltip-body {display:grid;gap:2px;}
+.n3-tooltip[data-kind="analytic"] .n3-tip-label {font:400 12px/16px var(--n3-font-ui);color:#B7B7B7;}
+.n3-tooltip[data-kind="analytic"] .n3-tip-value {font:500 13px/18px var(--n3-font-ui);color:#F5F5F5;font-variant-numeric:tabular-nums;}
 @media(max-width:389px) {
   .n3-tooltip[data-kind="info"],.n3-tooltip[data-kind="info"][data-variant="summary"] {width:256px;}
 }
@@ -2233,6 +2239,12 @@ def _tooltip_attributes(title: str, body: str, *, kind: str = "analytic") -> str
             f'data-n3-tip-body="{_tooltip_attribute_text(body)}"')
 
 
+def _analytic_tooltip_attributes(title: str, fields: tuple[tuple[str, str], ...]) -> str:
+    body = " · ".join(f"{label}: {value}" for label, value in fields)
+    payload = _tooltip_attribute_text(json.dumps(fields, ensure_ascii=False))
+    return _tooltip_attributes(title, body) + f' data-n3-tip-fields="{payload}"'
+
+
 INFO_TOOLTIPS = {
     "reference": (
         "Modelo de referência",
@@ -2408,14 +2420,12 @@ def _render_chromosome(chromosome: tuple[int, ...] | None, status: str, *, slot,
     bits = []
     for i, name in enumerate(FEATURE_COLUMNS):
         bit = None if chromosome is None else int(chromosome[i])
-        value = "—"
-        if customer is not None:
-            raw = customer[name]
-            value = "Indisponível" if raw is None else label_for(str(raw))
-        state = "Ainda indisponível" if bit is None else ("Incluída" if bit else "Excluída")
+        value = gene_value_label(name, customer.get(name) if customer is not None else None)
+        state = "Ainda indisponível" if bit is None else ("Incluída (1)" if bit else "Excluída (0)")
         heading = f"Gene {i + 1} · {LABELS[name]}"
-        description = f"Valor: {value} · {state}"
-        attrs = (_tooltip_attributes(heading, description) + ' tabindex="0"'
+        fields = (("Valor do cliente", value), ("Participação no modelo", state))
+        description = " · ".join(f"{label}: {value}" for label, value in fields)
+        attrs = (_analytic_tooltip_attributes(heading, fields) + ' tabindex="0"'
                  if bit is not None else "")
         bits.append(
             f'<span role="img" class="churn-bit {"is-unavailable" if bit is None else "is-on" if bit else "is-off"}" {attrs} '
@@ -2455,12 +2465,14 @@ def _history_chart(history: list[dict], *, slot, historical: bool = False) -> No
     markers = []
     for generation, f1, fitness in series:
         heading = f"Geração {generation}"
-        body = f"F1 (CV): {f1:.4f} · Fitness: {fitness:.4f}".replace(".", ",")
+        fields = (("F1-score (CV)", generation_measurement_label(f1)),
+                  ("Fitness", generation_measurement_label(fitness)))
+        body = " · ".join(f"{label}: {value}" for label, value in fields)
         half = 493.5 / max(1, total - 1)
         left, right = max(0, x(generation) - half), min(1000, x(generation) + half)
         markers.append(
             f'<g class="n3-chart-point" tabindex="0" role="img" '
-            f'aria-label="{escape(heading + " · " + body, quote=True)}" {_tooltip_attributes(heading, body)}>'
+            f'aria-label="{escape(heading + " · " + body, quote=True)}" {_analytic_tooltip_attributes(heading, fields)}>'
             f'<rect class="n3-chart-hit" x="{left:.2f}" y="0" width="{right-left:.2f}" height="240"/>'
             f'<line class="n3-chart-guide" x1="{x(generation):.2f}" x2="{x(generation):.2f}" y1="0" y2="240"/>'
             f'<circle cx="{x(generation):.2f}" cy="{y(fitness):.2f}" r="4" class="n3-chart-dot"/>'

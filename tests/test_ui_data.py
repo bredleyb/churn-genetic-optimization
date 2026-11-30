@@ -116,3 +116,18 @@ def test_generation_log_uses_real_search_record():
     })
     assert line == ("Geração 03 | F1 (CV): 0,6015 | "
                     "fitness: 0,5889 | características: 12")
+
+
+
+def test_gene_value_label_preserves_numeric_units_and_categories():
+    from src.ui_data import gene_value_label
+
+    assert gene_value_label("tenure", 1) == "1 mês"
+    assert gene_value_label("tenure", 0) == "0 meses"
+    assert gene_value_label("tenure", 3) == "3 meses"
+    assert gene_value_label("SeniorCitizen", "1") == "Sim"
+    assert gene_value_label("gender", "Female") == "Feminino"
+    assert gene_value_label("MonthlyCharges", 0.0) == "0,00"
+    assert gene_value_label("MonthlyCharges", 95.5) == "95,50"
+    assert gene_value_label("TotalCharges", 1234.56) == "1.234,56"
+    assert gene_value_label("TotalCharges", None) == "Indisponível"

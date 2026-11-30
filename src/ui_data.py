@@ -77,6 +77,18 @@ def label_for(value: str) -> str:
     return OPTION_LABELS.get(value, value)
 
 
+def gene_value_label(feature: str, value: object) -> str:
+    """Formata o valor efetivo do snapshot, sem converter a unidade monetária."""
+    if value is None:
+        return "Indisponível"
+    if feature == "tenure":
+        months = int(value)
+        return f"{months} {'mês' if months == 1 else 'meses'}"
+    if feature in ("MonthlyCharges", "TotalCharges"):
+        return f"{float(value):,.2f}".translate(str.maketrans(",.", ".,"))
+    return label_for(str(value))
+
+
 def load_profile(root: Path, name: str) -> dict:
     """Carrega um cliente fictício, convertido para os tipos dos controles."""
     try:

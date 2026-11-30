@@ -398,7 +398,7 @@ export default function () {
   const tipBody = document.createElement("div");
   tipBody.className = "n3-tooltip-body";
   tip.append(tipTitle, tipBody);
-  let renderedBody = null, renderedKind = null;
+  let renderedBody = null, renderedKind = null, renderedFields = null;
   document.body.append(tip);
   let tipAnchor = null, tipTimer = 0, tipPinned = false, tipMode = "";
   // O Chromium calcula interseções considerando o containing block real,
@@ -434,15 +434,33 @@ export default function () {
     const title = tipAnchor.dataset.n3TipTitle || "", body = tipAnchor.dataset.n3TipBody || "";
     // Evitar mutation loop ao reposicionar durante os reruns.
     if (tipTitle.textContent !== title) tipTitle.textContent = title;
-    if (renderedBody !== body || renderedKind !== tip.dataset.kind) {
-      const paragraphs = tip.dataset.kind === "info" ? body.split("\n\n") : [body];
-      tipBody.replaceChildren(...paragraphs.map(text => {
-        const p = document.createElement("p");
-        p.textContent = text;
-        return p;
-      }));
+    const fields = tipAnchor.dataset.n3TipFields || "";
+    if (renderedBody !== body || renderedKind !== tip.dataset.kind || renderedFields !== fields) {
+      let pairs = null;
+      if (tip.dataset.kind === "analytic" && fields) {
+        try {
+          const parsed = JSON.parse(fields);
+          if (Array.isArray(parsed) && parsed.every(p => Array.isArray(p) && p.length === 2 && p.every(v => typeof v === "string"))) pairs = parsed;
+        } catch { /* Fallback textual acessível. */ }
+      }
+      if (pairs) {
+        tipBody.replaceChildren(...pairs.flatMap(([label, value]) => {
+          const l = document.createElement("p"), v = document.createElement("p");
+          l.className = "n3-tip-label"; v.className = "n3-tip-value";
+          l.textContent = label; v.textContent = value;
+          return [l, v];
+        }));
+      } else {
+        const paragraphs = tip.dataset.kind === "info" ? body.split("\n\n") : [body];
+        tipBody.replaceChildren(...paragraphs.map(text => {
+          const p = document.createElement("p");
+          p.textContent = text;
+          return p;
+        }));
+      }
       renderedBody = body;
       renderedKind = tip.dataset.kind;
+      renderedFields = fields;
     }
   };
   const placeTip = () => {

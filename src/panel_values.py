@@ -54,6 +54,12 @@ def generation_series(history: list[dict]) -> list[tuple[int, float, float]]:
              float(row["melhor_aptidao"])) for row in history]
 
 
+def generation_measurement_label(value: float) -> str:
+    """Exibe de quatro a seis casas, preservando a precisão registrada."""
+    whole, decimal = f"{value:.6f}".split(".")
+    return whole + "," + decimal.rstrip("0").ljust(4, "0")
+
+
 def generation_axis_ticks(series: list[tuple[int, float, float]]) -> tuple[float, float, float]:
     """Três marcos lineares, com expansão externa em passos de 0,02.
 

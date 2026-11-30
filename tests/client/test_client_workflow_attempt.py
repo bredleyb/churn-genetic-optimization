@@ -224,3 +224,53 @@ def test_tooltip_attribute_encoding_survives_html_round_trip(client_app):
     assert parser.attrs["data-n3-tip-title"] == title
     assert parser.attrs["data-n3-tip-body"] == body
 
+
+
+def test_analytic_tooltip_payload_uses_snapshot_and_measured_generation(client_app):
+    import json
+    from html.parser import HTMLParser
+
+    app, ui = client_app
+
+    class Parser(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.targets = []
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if attrs.get("data-n3-tip") == "analytic":
+                self.targets.append(attrs)
+
+    def parse(slot):
+        parser = Parser()
+        parser.feed(slot.markup[0])
+        return parser.targets
+
+    app._apply_profile("Exemplo 1")
+    snapshot = app._current_customer()
+    chromosome = (0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1)
+    slot = ui.empty()
+    app._render_chromosome(chromosome, "stale", slot=slot, customer=snapshot, historical=True)
+    genes = parse(slot)
+    assert len(genes) == 19
+    expected = ["Feminino", "Não", "Não", "Não", "3 meses", "Sim", "Sim",
+                "Fibra óptica", "Não", "Não", "Não", "Não", "Sim", "Sim",
+                "Mensal", "Sim", "Cheque eletrônico", "95,50", "286,50"]
+    for gene, value, bit in zip(genes, expected, chromosome):
+        fields = [["Valor do cliente", value],
+                  ["Participação no modelo", "Incluída (1)" if bit else "Excluída (0)"]]
+        assert json.loads(gene["data-n3-tip-fields"]) == fields
+        assert gene["data-n3-tip-body"] == " · ".join(f"{k}: {v}" for k, v in fields)
+    empty = ui.empty()
+    app._render_chromosome(None, "idle", slot=empty)
+    assert not parse(empty)
+    missing = ui.empty()
+    app._render_chromosome(chromosome, "error", slot=missing,
+                           customer={**snapshot, "TotalCharges": None})
+    assert json.loads(parse(missing)[-1]["data-n3-tip-fields"])[0] == ["Valor do cliente", "Indisponível"]
+    chart = ui.empty()
+    app._history_chart([{"geracao": 3, "melhor_f1_cv": .6059, "melhor_aptidao": .596442}], slot=chart)
+    points = parse(chart)
+    assert len(points) == 1
+    assert points[0]["data-n3-tip-title"] == "Geração 3"
+    assert json.loads(points[0]["data-n3-tip-fields"]) == [["F1-score (CV)", "0,6059"], ["Fitness", "0,596442"]]
