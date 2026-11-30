@@ -27,10 +27,18 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
     await expect(chart).toHaveCSS('border-color','rgb(40, 42, 45)');
     await expect(chart.locator('h3')).toHaveText('Desempenho por geração');
     await expect(chart.locator('.n3-history-note')).toHaveCount(0);
-    await expect(chart.locator('.churn-chart-grid line')).toHaveCount(9);
+    await expect(chart.locator('.churn-chart-grid line')).toHaveCount(7);
     await expect(chart.locator('.n3-chart-grid-vertical')).toHaveCount(4);
     await expect(chart.locator('.churn-chart-axis-x span')).toHaveText(['1','5','10','15']);
-    await expect(chart.locator('.churn-chart-axis-y span')).toHaveText(['0,64','0,62','0,60','0,58','0,56']);
+    await expect(chart.locator('.churn-chart-axis-y span')).toHaveText(['0,62','0,59','0,56']);
+    const horizontal=chart.locator('.churn-chart-grid line:not(.n3-chart-grid-vertical)');
+    await expect(horizontal).toHaveCount(3);
+    for(const [i,y] of ['0','120','240'].entries()){
+      await expect(horizontal.nth(i)).toHaveAttribute('y1',y);
+      await expect(horizontal.nth(i)).toHaveAttribute('y2',y);
+    }
+    const positions=await chart.locator('.churn-chart-axis-y span').evaluateAll(nodes=>nodes.map(n=>n.style.top));
+    expect(positions).toEqual(['0%','50%','100%']);
     await expect(chart.locator('.churn-chart-line')).toHaveCount(0);
     await expect(chart.locator('.n3-chart-point')).toHaveCount(0);
     await info.attach('I74-grafico-'+size.width,{body:await chart.screenshot({animations:'disabled'}),contentType:'image/png'});

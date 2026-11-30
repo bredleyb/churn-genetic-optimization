@@ -3,7 +3,6 @@
 Execute: python -m streamlit run streamlit_app.py
 """
 
-import math
 from html import escape
 from pathlib import Path
 from time import perf_counter
@@ -17,8 +16,8 @@ from src.evaluation import evaluate_test
 from src.genetic import GeneticConfig, select_features
 from src.model import build_classifier, evaluate_cv
 from src.prediction import predict_customer
-from src.panel_values import (chromosome_title, generation_series, impact_values, log_bytes, metric_sections,
-                              probability_values, status_values)
+from src.panel_values import (chromosome_title, generation_axis_ticks, generation_series,
+                              impact_values, log_bytes, metric_sections, probability_values, status_values)
 from src.workflow_state import (
     fail_attempt, finish_search, new_attempt, record_evaluation,
     record_generation, start_search, view_state,
@@ -1245,7 +1244,7 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   .n3-status-progress::before,.n3-status-stat::before {display:none;}
 }
 /* I7.4: gráfico 4:2 / 5:182 e variantes compactas.
-   Área de desenho de 124 px, com 5 níveis e 4 guias verticais. */
+   Área de desenho de 124 px, com 3 níveis e 4 guias verticais (I8.2). */
 .st-key-dashboard-analysis-section .churn-chart {
   box-sizing:border-box;position:relative;height:173px;min-height:173px;
   background:var(--n3-surface);border:1px solid var(--n3-surface-alt);
@@ -1603,7 +1602,7 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   }
 }
 /* Painel em três colunas: absorver o déficit de altura sem zoom global.
-   Os eixos conservam cinco rótulos e os genes/ações mantêm suas dimensões.
+   O eixo Y conserva três rótulos e os genes/ações mantêm suas dimensões.
    Abaixo de 700 px, ou em desktop compacto, permanece rolagem nativa. */
 @media (min-width:1366px) and (min-height:700px) and (max-height:767px) {
   .st-key-dashboard-prediction-panel {
@@ -2402,16 +2401,12 @@ def _render_chromosome(chromosome: tuple[int, ...] | None, status: str, *, slot,
 def _history_chart(history: list[dict], *, slot, historical: bool = False) -> None:
     """Desenha os pares medidos, na mesma escala, sem preencher gerações ausentes."""
     series = generation_series(history)
-    observed = [value for _, f1, fitness in series for value in (f1, fitness)]
-    # Faixa inicial conforme a referência; ampliar quando necessário.
-    lower = min(0.56, min(observed, default=0.56))
-    upper = max(0.64, max(observed, default=0.64))
-    floor = math.floor(lower * 50) / 50
-    ceiling = math.ceil(upper * 50) / 50
+    ticks = generation_axis_ticks(series)
+    floor, _, ceiling = ticks
     total = GeneticConfig().generations
     # Âncoras da referência: 0,5% e 99,2% da área de coordenadas.
     def x(generation): return 5 + 987 * (generation - 1) / max(1, total - 1)
-    def y(value): return 240 * (1 - (value - floor) / (ceiling - floor))
+    def y(value): return 240 * (ceiling - value) / (ceiling - floor)
     def points(index):
         return " ".join(f'{x(row[0]):.2f},{y(row[index]):.2f}' for row in series)
     lines = ""
@@ -2432,16 +2427,15 @@ def _history_chart(history: list[dict], *, slot, historical: bool = False) -> No
             f'<circle cx="{x(generation):.2f}" cy="{y(fitness):.2f}" r="4" class="n3-chart-dot"/>'
             f'<circle cx="{x(generation):.2f}" cy="{y(f1):.2f}" r="3" fill="#A6A9AE"/></g>'
         )
-    grid = ''.join(f'<line x1="0" y1="{i*60}" x2="1000" y2="{i*60}"/>' for i in range(5))
+    grid = ''.join(f'<line x1="0" y1="{i*120}" x2="1000" y2="{i*120}"/>' for i in range(3))
     grid += ''.join(
         f'<line class="n3-chart-grid-vertical" x1="{x(g):.2f}" x2="{x(g):.2f}" y1="-9.5" y2="249.5"/>'
         for g in (1, 5, 10, total)
     )
     title = "Desempenho por geração"
     labels = "".join(
-        f'<span style="top:{(4-tick)*25}%">{(floor + (ceiling-floor)*tick/4):.2f}</span>'.replace(
-            f'{(floor + (ceiling-floor)*tick/4):.2f}', f'{(floor + (ceiling-floor)*tick/4):.2f}'.replace(".", ","))
-        for tick in range(4, -1, -1)
+        f'<span style="top:{i*50}%">{format(tick, ".2f").replace(".", ",")}</span>'
+        for i, tick in enumerate(reversed(ticks))
     )
     x_labels = "".join(f'<span style="left:{x(g)/10:.5f}%">{g}</span>'
                        for g in (1, 5, 10, total))

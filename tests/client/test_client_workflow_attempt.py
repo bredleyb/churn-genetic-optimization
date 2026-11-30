@@ -106,3 +106,43 @@ def test_chromosome_rendering_uses_state_and_separate_history_note(client_app):
         assert ('class="n3-history-note"' in markup) is historical
         assert markup.count('class="churn-bit ') == 19
         assert markup.count('class="churn-bit is-unavailable"') == (19 if candidate is None else 0)
+
+
+
+def test_history_chart_preserves_measured_coordinates_on_standard_and_expanded_axes(client_app):
+    import re
+    from xml.etree import ElementTree
+
+    import pytest
+
+    app, ui = client_app
+    cases = (
+        ([(1, .62, .56), (3, .6059, .596442)], (.56, .59, .62)),
+        ([(1, .63, .55), (15, .64, .54)], (.54, .59, .64)),
+    )
+    for series, (low, middle, high) in cases:
+        history = [{"geracao": g, "melhor_f1_cv": f1, "melhor_aptidao": fitness}
+                   for g, f1, fitness in series]
+        slot = ui.empty()
+        app._history_chart(history, slot=slot)
+        markup, = slot.markup
+        labels = re.findall(r'<span style="top:(\d+)%">([^<]+)</span>', markup)
+        assert labels == [(str(i * 50), f"{value:.2f}".replace(".", ","))
+                          for i, value in enumerate((high, middle, low))]
+        svg = ElementTree.fromstring(re.search(r'<svg class="churn-chart-svg".*?</svg>', markup).group())
+        grid = svg.find("g")
+        assert [line.get("y1") for line in grid if line.get("class") is None] == ["0", "120", "240"]
+        assert len(grid.findall("line")) == 7
+        curves = svg.findall("polyline")
+        markers = svg.findall("g")[1:]
+        assert len(curves) == 2
+        assert len(markers) == len(series)
+        for index, curve in enumerate(curves, start=1):
+            points = [tuple(map(float, point.split(","))) for point in curve.get("points").split()]
+            assert len(points) == len(series)
+            for i, ((x, y), row) in enumerate(zip(points, series)):
+                assert x == pytest.approx(5 + 987 * (row[0] - 1) / 14, abs=.006)
+                assert y == pytest.approx(240 * (high - row[index]) / (high - low), abs=.006)
+                assert 0 <= y <= 240
+                circle = markers[i].findall("circle")[1 if index == 1 else 0]
+                assert (float(circle.get("cx")), float(circle.get("cy"))) == (x, y)

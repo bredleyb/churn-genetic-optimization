@@ -1,5 +1,6 @@
 """Indicadores derivados exclusivamente dos dados de uma tentativa real."""
 import math
+from decimal import Decimal
 
 from src.data import FEATURE_COLUMNS
 
@@ -51,6 +52,23 @@ def generation_series(history: list[dict]) -> list[tuple[int, float, float]]:
     """F1 e fitness correspondem ao mesmo melhor indivíduo de cada geração."""
     return [(int(row["geracao"]), float(row["melhor_f1_cv"]),
              float(row["melhor_aptidao"])) for row in history]
+
+
+def generation_axis_ticks(series: list[tuple[int, float, float]]) -> tuple[float, float, float]:
+    """Três marcos lineares, com expansão externa em passos de 0,02.
+
+    A faixa padrão é 0,56–0,62. Os extremos em centésimos pares
+    garantem que o ponto médio também seja exato em duas casas decimais.
+    """
+    lower, upper = 28, 31  # Unidades de 1/50, equivalentes a 0,56 e 0,62.
+    for _, f1, fitness in series:
+        for value in (f1, fitness):
+            if not math.isfinite(value):
+                raise ValueError("Medição de geração não finita.")
+            scaled = Decimal(str(value)) * 50
+            lower = min(lower, math.floor(scaled))
+            upper = max(upper, math.ceil(scaled))
+    return lower / 50, (lower + upper) / 100, upper / 50
 
 
 def impact_values(summary: dict | None) -> dict:

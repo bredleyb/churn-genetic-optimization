@@ -142,6 +142,24 @@ test('CL-B03 integração real: cálculo, conclusão, legenda e dados alterados'
     await expect(page.locator('.n3-f1-line')).toHaveCount(1);
     await expect(page.locator('.n3-fitness-line')).toHaveCount(1);
     await expect(page.locator('.n3-chart-point')).toHaveCount(15);
+    const chart=page.locator('.churn-chart');
+    await expect(chart.locator('.churn-chart-axis-y span')).toHaveText(['0,62','0,59','0,56']);
+    await expect(chart.locator('.churn-chart-grid line')).toHaveCount(7);
+    const coordinates=await chart.evaluate(el=>{
+      const series=selector=>el.querySelector(selector).getAttribute('points').split(' ').map(p=>p.split(',').map(Number));
+      return {f1:series('.n3-f1-line'),fitness:series('.n3-fitness-line'),
+        markers:[...el.querySelectorAll('.n3-chart-point')].map(g=>[...g.querySelectorAll('circle')].map(c=>[Number(c.getAttribute('cx')),Number(c.getAttribute('cy'))]))};
+    });
+    expect(coordinates.f1).toHaveLength(15);
+    expect(coordinates.fitness).toHaveLength(15);
+    expect(coordinates.markers).toEqual(coordinates.fitness.map((p,i)=>[p,coordinates.f1[i]]));
+    for(const [i,[x,y]] of coordinates.f1.entries()){
+      expect(x).toBeCloseTo(5+987*i/14,2);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y).toBeLessThanOrEqual(240);
+      expect(coordinates.fitness[i][1]).toBeGreaterThanOrEqual(y);
+      expect(coordinates.fitness[i][1]).toBeLessThanOrEqual(240);
+    }
     await expect(page.locator('.churn-chromosome h3')).toHaveText('Cromossomo selecionado');
     await expect(page.locator('.churn-chart h3')).toHaveText('Desempenho por geração');
     await expect(page.locator('.n3-impact h3')).toHaveText('Diferenças entre modelos');

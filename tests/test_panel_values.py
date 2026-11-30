@@ -1,6 +1,6 @@
 """Indicadores da tentativa e probabilidades exibidas no painel."""
 import pytest
-from src.panel_values import chromosome_title, probability_values, status_values
+from src.panel_values import chromosome_title, generation_axis_ticks, probability_values, status_values
 
 
 def test_initial_status_has_no_invented_measurements():
@@ -102,3 +102,30 @@ def test_export_is_exact_utf8_and_empty_without_events():
 def test_chromosome_title_by_state(status, has_candidate, expected):
     chromosome = (1,) + (0,) * 18 if has_candidate else None
     assert chromosome_title(status, chromosome) == expected
+
+
+
+@pytest.mark.parametrize("series,expected", [
+    ([], (.56, .59, .62)),
+    ([(1, .6059, .596442)], (.56, .59, .62)),
+    ([(1, .62, .56)], (.56, .59, .62)),
+    ([(1, .63, .57)], (.56, .60, .64)),
+    ([(1, .61, .55)], (.54, .58, .62)),
+    ([(1, .65, .53)], (.52, .59, .66)),
+    ([(1, 1., -.02)], (-.02, .49, 1.)),
+    ([(1, .6200000000000001, .5599999999999999)], (.54, .59, .64)),
+    ([(1, .64, .54)], (.54, .59, .64)),
+])
+def test_generation_axis_ticks_are_equidistant_and_contain_both_series(series, expected):
+    ticks = generation_axis_ticks(series)
+    assert ticks == expected
+    low, middle, high = ticks
+    assert middle - low == pytest.approx(high - middle)
+    assert all(low <= value <= high for _, f1, fitness in series for value in (f1, fitness))
+    assert len({f"{value:.2f}" for value in ticks}) == 3
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_generation_axis_ticks_reject_nonfinite_values(value):
+    with pytest.raises(ValueError, match="não finita"):
+        generation_axis_ticks([(1, .60, value)])
