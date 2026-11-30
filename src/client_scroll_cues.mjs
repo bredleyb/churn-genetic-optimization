@@ -563,11 +563,117 @@ export default function () {
   function schedule() {
     if (!frame && !abort.signal.aborted) frame = requestAnimationFrame(update);
   }
+  // I8.5-M: Productive Motion (Carbon). O DOM é a fonte de verdade;
+  // animar somente mudanças reais, sem atrasar a informação ou criar clones.
+  const motionKey = Symbol.for("n3.panel.motion");
+  const motion = window[motionKey] ??= {values:new Map(), scanStart:null};
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const motionAnimations = new Set();
+  let scan = null, scanAnimation = null;
+  const motionEase = "cubic-bezier(0.2, 0, 0.38, 0.9)";
+  const cancelMotion = () => {
+    for (const animation of motionAnimations) animation.cancel();
+    motionAnimations.clear();
+    scanAnimation?.cancel();
+    scan = null; scanAnimation = null;
+  };
+  const playMotion = (element, frames, duration, id) => {
+    if (!element.animate) return;
+    // Uma alteração mais recente substitui a transição do mesmo elemento.
+    for (const animation of motionAnimations) {
+      if (animation.effect?.target === element) {
+        animation.cancel(); motionAnimations.delete(animation);
+      }
+    }
+    const animation = element.animate(frames, {duration, easing:motionEase});
+    animation.id = id;
+    motionAnimations.add(animation);
+    animation.finished.then(() => motionAnimations.delete(animation),
+      () => motionAnimations.delete(animation));
+  };
+  const syncPanelMotion = () => {
+    const root = document.querySelector(".st-key-dashboard-prediction-panel");
+    if (!root) return;
+    const visible = root.getClientRects().length > 0 && !document.hidden;
+    if (!visible) {
+      motion.values.clear();
+      cancelMotion();
+      return;
+    }
+    const enabled = !reduceMotion.matches;
+    const state = root.querySelector(".n3-status")?.dataset.n3Status;
+    if (state && state !== "running") motion.scanStart = null;
+    const nextScan = root.querySelector('.n3-status[data-n3-status="running"] .n3-scan-line');
+    if (nextScan && motion.scanStart === null) motion.scanStart = document.timeline.currentTime;
+    if (scan !== nextScan || !enabled) {
+      scanAnimation?.cancel();
+      scan = null; scanAnimation = null;
+    }
+    if (enabled && nextScan && !scanAnimation && nextScan.animate) {
+      scan = nextScan;
+      scanAnimation = scan.animate(
+        [{transform:"translateY(-10px)"},{transform:"translateY(10px)"}],
+        {duration:1200,direction:"alternate",iterations:Infinity,easing:"ease-in-out"}
+      );
+      scanAnimation.id = "n3-scan";
+      if (motion.scanStart !== null) scanAnimation.startTime = motion.scanStart;
+    }
+    if (!enabled) cancelMotion();
+    // Não registrar placeholders temporários enquanto o Streamlit remonta
+    // os cartões; só comparar um conjunto de elementos realmente presente.
+    if (!state || root.querySelectorAll(".churn-model").length !== 2 ||
+        !root.querySelector(".churn-chromosome h3") ||
+        root.querySelectorAll(".n3-impact .churn-metric dd").length !== 3) return;
+    // Contadores de alta frequência, bits candidatos e logs permanecem estáticos.
+    const selectors = [
+      ".n3-status-title", ".n3-status-progress-label", ".n3-status-generations",
+      ".n3-status-feature-values", ".churn-prediction-value", ".churn-state",
+      ".churn-chromosome h3", ".n3-impact .churn-metric dd", ".n3-history-note",
+    ];
+    for (const selector of selectors) {
+      const nodes = Array.from(root.querySelectorAll(selector));
+      nodes.forEach((node, index) => {
+        const key = selector + ":" + index;
+        const value = node.textContent.trim();
+        const previous = motion.values.get(key);
+        motion.values.set(key, value);
+        if (enabled && previous !== undefined && previous !== value) {
+          playMotion(node, [{opacity:.68},{opacity:1}], 150, "n3-value");
+        }
+      });
+      // Um elemento que aparece após a primeira renderização (nota/alerta)
+      // recebe entrada curta; o desaparecimento é imediato.
+      const countKey = selector + ":count";
+      const previousCount = motion.values.get(countKey);
+      if (enabled && previousCount === 0 && nodes.length && (selector === ".churn-state" || selector === ".n3-history-note")) {
+        nodes.forEach(node => playMotion(node,[{opacity:.68},{opacity:1}],110,"n3-value"));
+      }
+      motion.values.set(countKey,nodes.length);
+    }
+    // A barra representa a probabilidade já calculada. Transformar apenas a
+    // pintura, mantendo largura, aria-label e resultado numérico definitivos.
+    root.querySelectorAll(".churn-model").forEach((model,index) => {
+      const fill = model.querySelector(".n3-risk-fill");
+      const key = "risk:"+index, value = fill?.style.width || "";
+      const previous = motion.values.get(key);
+      motion.values.set(key,value);
+      if (enabled && fill && previous !== undefined && previous !== value) {
+        playMotion(fill,[{transform:"scaleX(0)",transformOrigin:"left center"},{transform:"scaleX(1)",transformOrigin:"left center"}],240,"n3-risk");
+      }
+    });
+  };
+  reduceMotion.addEventListener("change", () => {
+    if (reduceMotion.matches) cancelMotion();
+    queueBind();
+  }, {signal:abort.signal});
+  document.addEventListener("visibilitychange",()=>queueBind(),{signal:abort.signal});
+
   const bind = () => {
     locatorFrame = 0;
     if (abort.signal.aborted) return;
     syncPredictionButton();
     syncPredictionTab();
+    syncPanelMotion();
     syncLogs();
     placeTip();
     syncValidation();
@@ -638,6 +744,7 @@ export default function () {
     if (frame) cancelAnimationFrame(frame);
     if (locatorFrame) cancelAnimationFrame(locatorFrame);
     structure.disconnect();
+    cancelMotion();
     closeTip();
     tipVisibility.disconnect();
     tip.remove();

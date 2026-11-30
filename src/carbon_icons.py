@@ -40,9 +40,12 @@ def status_icon(name: str) -> str:
         "activity": "translate(11.85693 11.85718) scale(.571429)",
         "checkmark": "translate(10.3335 10.47144) scale(.666667)",
     }.get(name, "translate(10.333333 10.333333) scale(.666667)")
+    glyph = ('<rect class="n3-scan-line" x="9" y="20" width="24" height="2" rx="1" '
+             'fill="currentColor"/>'
+             if name == "activity" else f'<g transform="{transform}">{GEOMETRY[name]}</g>')
     return (
         '<svg viewBox="0 0 42 42" fill="currentColor" aria-hidden="true" focusable="false">'
         f'<path d="{_SCAN}" transform="translate(1 1)" fill="none" '
         'stroke="currentColor" stroke-width="1.5"/>'
-        f'<g transform="{transform}">{GEOMETRY[name]}</g></svg>'
+        + glyph + '</svg>'
     )

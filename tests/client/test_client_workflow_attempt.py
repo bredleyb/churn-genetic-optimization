@@ -274,3 +274,16 @@ def test_analytic_tooltip_payload_uses_snapshot_and_measured_generation(client_a
     assert len(points) == 1
     assert points[0]["data-n3-tip-title"] == "Geração 3"
     assert json.loads(points[0]["data-n3-tip-fields"]) == [["F1-score (CV)", "0,6059"], ["Fitness", "0,596442"]]
+
+
+def test_running_status_icon_preserves_scan_frame_and_static_alternatives():
+    from src.carbon_icons import status_icon
+
+    scan = status_icon("activity")
+    assert 'viewBox="0 0 42 42"' in scan
+    assert 'class="n3-scan-line"' in scan
+    assert 'x="9" y="20" width="24" height="2"' in scan
+    for name in ("play", "checkmark", "renew", "warning--alt", "close"):
+        icon = status_icon(name)
+        assert 'viewBox="0 0 42 42"' in icon
+        assert 'class="n3-scan-line"' not in icon
