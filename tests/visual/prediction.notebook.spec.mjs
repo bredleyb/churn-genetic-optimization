@@ -131,7 +131,9 @@ test('I712 métricas reais e históricas sem recorte 1536x720',async({page},info
   expect(values.slice(0,2)).toEqual(['0,6040','0,5869']);
   await replaceMonths(page,4);
   await expect(page.locator('.churn-workspace-heading')).toHaveAttribute('data-run-state','stale');
-  await expect(page.locator('.n3-metrics-header h3')).toHaveText('Métricas · execução anterior');
+  await expect(page.locator('.n3-metrics-header h3')).toHaveText('Avaliação dos modelos');
+  await expect(page.locator('.n3-metrics-header h3')).toHaveClass('n3-metrics-sr-only');
+  await expect(page.locator('.n3-metrics-header .n3-history-note')).toHaveText('Execução anterior');
   await assertTextualFit(page,info,'Métricas','historico');
   await expect(cells).toHaveText(values);
   await ensureNoException(page);

@@ -69,7 +69,9 @@ test('PR-T02 execução real, métricas, log integral UTF-8 e histórico', async
   await expect(rows.filter({hasText:'Falsos negativos'}).locator('td')).toHaveText(['165','173']);
   await expect(rows.filter({hasText:'F1 médio (CV)'}).locator('td')).toHaveText(['0,5952','0,6059']);
   await replaceMonths(page,4);
-  await expect(page.locator('.n3-metrics-header h3')).toHaveText('Métricas · execução anterior');
+  await expect(page.locator('.n3-metrics-header h3')).toHaveText('Avaliação dos modelos');
+  await expect(page.locator('.n3-metrics-header h3')).toHaveClass('n3-metrics-sr-only');
+  await expect(page.locator('.n3-metrics-header .n3-history-note')).toHaveText('Execução anterior');
   await tabs.getByRole('tab',{name:'Terminal',exact:true}).click();
   await expect(logRegion).toHaveText(log);
   await expect(terminal.locator('.n3-terminal-footer')).toContainText('Histórico da última execução válida.');

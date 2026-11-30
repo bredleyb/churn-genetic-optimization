@@ -146,3 +146,25 @@ def test_history_chart_preserves_measured_coordinates_on_standard_and_expanded_a
                 assert 0 <= y <= 240
                 circle = markers[i].findall("circle")[1 if index == 1 else 0]
                 assert (float(circle.get("cx")), float(circle.get("cy"))) == (x, y)
+
+
+
+def test_metrics_history_preserves_canonical_heading_support_and_values(client_app):
+    app, ui = client_app
+    model = dict(f1=.60, precision=.65, recall=.55, accuracy=.80, roc_auc=.84,
+                 matriz_confusao=[[926, 109], [165, 209]])
+    run = {"summary": {"baseline": model, "genetico": model,
+                       "baseline_cv_f1": .5952, "genetic_cv_f1": .6059,
+                       "baseline_count": 19, "genetic_count": 9,
+                       "reduction_pct": 52.6, "test_count": 1409}}
+    initial, complete, historical = ui.empty(), ui.empty(), ui.empty()
+    app._render_technical(None, slot=initial)
+    app._render_technical(run, slot=complete)
+    app._render_technical(run, slot=historical, historical=True)
+    for slot in (initial, complete, historical):
+        assert '<h3 class="n3-metrics-sr-only">Avaliação dos modelos</h3>' in slot.markup[0]
+    note = '<span class="n3-history-note">Execução anterior</span>'
+    assert note not in initial.markup[0]
+    assert note not in complete.markup[0]
+    assert historical.markup[0].count(note) == 1
+    assert historical.markup[0].replace(note, "") == complete.markup[0]

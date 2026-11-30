@@ -8,6 +8,8 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
     await tabs.getByRole('tab',{name:'Métricas',exact:true}).click();
     const root=page.locator('.n3-metrics');
     await root.locator('.n3-metrics-header').scrollIntoViewIfNeeded();
+    await expect(root.locator('.n3-metrics-header h3')).toHaveText('Avaliação dos modelos');
+    await expect(root.locator('.n3-metrics-header .n3-history-note')).toHaveCount(0);
     const desktop=size.width>=1366,r=await measure(root);
     const testGroup=root.locator('.n3-metrics-test'),cv=root.locator('.n3-metrics-cv'),matrix=root.locator('.n3-metrics-matrix');
     const groups=await Promise.all([testGroup,cv,matrix].map(measure));

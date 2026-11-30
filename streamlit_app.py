@@ -1402,13 +1402,14 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   flex:0 0 16px;width:16px;height:16px;transform:rotate(-90deg);
 }
 .n3-impact .n3-workspace-link:hover {color:var(--n3-text)!important;text-decoration:underline;}
-/* I8.1 — nomenclatura e identificação temporal dos cartões. */
+/* I8.3 — notas históricas independentes, de menor hierarquia. */
 .n3-history-note {
-  font-size:12px;line-height:16px;font-weight:400;color:var(--n3-muted);
+  display:block;box-sizing:border-box;
+  font:400 12px/16px var(--n3-font-ui);color:var(--n3-muted);
   white-space:nowrap;text-align:right;
 }
 .churn-chromosome > .n3-history-note,.n3-impact > .n3-history-note {
-  position:absolute;top:40px;right:19px;
+  position:absolute;top:42px;right:19px;
 }
 .n3-chart-history-note {margin-left:auto;flex:none;}
 .n3-history-short {display:none;}
@@ -1416,6 +1417,9 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   .churn-chart .n3-chart-history-note {position:absolute;top:2px;right:0;margin:0;}
   .n3-history-full {display:none;}
   .n3-history-short {display:inline;}
+}
+@media(min-width:1366px) and (min-height:700px) and (max-height:767px) {
+  .churn-chromosome > .n3-history-note,.n3-impact > .n3-history-note {top:39px;}
 }
 /* I7.7 — Monitor, frames 4:2 / 5:63 / 5:182 e variantes.
    Cabeçalho de 32 px, console de 132 px; rolagem exclusivamente interna. */
@@ -1670,6 +1674,12 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 }
 .stApp .n3-metrics-header {
   background:transparent;border:0;border-radius:0;padding:0;margin:0;
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-width:0;
+}
+.stApp .n3-metrics-header > p {flex:1 1 auto;min-width:0;}
+.stApp .n3-metrics-header > .n3-history-note {flex:none;margin-left:auto;}
+@media(max-width:699px) {
+  .stApp .n3-metrics-header > p {flex-basis:100%;}
 }
 .stApp .n3-metrics-header h3 {margin:0;font:600 15px/20px var(--n3-font-ui);}
 .stApp .n3-metrics-header p {
@@ -1848,12 +1858,6 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
    As referências de 768 px e variantes empilhadas mantêm a geometria.
    Reduzir apenas espaço livre, mantendo fontes, entrelinhas, dados e
    rolagem acessível sempre que o conteúdo efetivamente exigir. */
-.stApp .n3-metrics-header h3:not(.n3-metrics-sr-only) {
-  margin:0!important;padding:0!important;font-size:15px!important;line-height:20px!important;
-}
-@media(min-width:1366px) and (min-height:768px) and (max-height:800px) {
-  .stApp .n3-metrics:has(.n3-metrics-header h3:not(.n3-metrics-sr-only)) {gap:9px;}
-}
 @media(min-width:1366px) and (min-height:700px) and (max-height:767px) {
   .stApp .n3-metrics,.stApp .n3-methodology {
     --n3-textual-deficit:calc(768px - 100dvh);
@@ -1861,9 +1865,6 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
   .stApp .n3-metrics {
     gap:clamp(6px,calc(12px - var(--n3-textual-deficit)/8),12px);
     --n3-metric-row:clamp(29px,calc(34px - var(--n3-textual-deficit)/14),34px);
-  }
-  .stApp .n3-metrics:has(.n3-metrics-header h3:not(.n3-metrics-sr-only)) {
-    gap:clamp(4px,calc(9px - var(--n3-textual-deficit)/8),9px);
   }
   .stApp .n3-methodology {
     gap:clamp(12px,calc(24px - var(--n3-textual-deficit)/6),24px);
@@ -2518,14 +2519,14 @@ def _render_technical(run: dict | None, *, slot, historical: bool = False,
                    "Sem diferença de cancelamentos não identificados")
         summary = (f'−{reduction}% de características ({data["baseline_count"]} → {data["genetic_count"]}) '
                    f'· {recall} p.p. de recall · {fn_text}.')
-    title = "Métricas · execução anterior" if historical else "Avaliação dos modelos"
-    title_class = "" if historical else ' class="n3-metrics-sr-only"'
+    title = "Avaliação dos modelos"
     support = (f"Validação cruzada e teste ({test_count} clientes) · Classe positiva: cancelamento"
                if data is not None else "Validação cruzada e teste · Classe positiva: cancelamento")
     divider = '<div class="n3-metrics-divider" aria-hidden="true"></div>'
     slot.markdown(
         f'<section class="n3-metrics" aria-label="{title}"><header class="n3-metrics-header">'
-        f'<h3{title_class}>{title}</h3><p>{escape(support)}</p></header>'
+        f'<h3 class="n3-metrics-sr-only">{title}</h3><p>{escape(support)}</p>'
+        + _historical_note(historical) + '</header>'
         + divider + divider.join(sections) + divider +
         f'<section class="n3-metrics-summary" aria-label="Síntese"><p>{escape(summary)}</p></section></section>',
         unsafe_allow_html=True,
