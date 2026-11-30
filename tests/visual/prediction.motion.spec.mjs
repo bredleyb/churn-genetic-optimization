@@ -9,7 +9,8 @@ test('I85-M scanner e transições reais, rerun e movimento reduzido',async({pag
     Element.prototype.animate=function(frames,options){
       const a=original.call(this,frames,options);
       if(this.closest('.st-key-dashboard-prediction-panel')){
-        window.n3MotionEvidence.push({selector:this.getAttribute('class'),text:this.textContent,frames,options});
+        window.n3MotionEvidence.push({selector:this.getAttribute('class'),text:this.textContent,
+          state:this.closest('.st-key-dashboard-prediction-panel')?.querySelector('.n3-status')?.dataset.n3Status,frames,options});
       }
       return a;
     };
@@ -40,6 +41,11 @@ test('I85-M scanner e transições reais, rerun e movimento reduzido',async({pag
   await expect(root.locator('.churn-prediction-value')).toHaveText(['82,04%','76,66%']);
   await expect.poll(async()=> (await evidence()).filter(x=>x.selector?.includes('n3-risk-fill')).length).toBe(2);
   await expect.poll(async()=> (await evidence()).some(x=>x.selector?.includes('n3-status-title')&&x.text==='Cancelamento previsto')).toBe(true);
+  // O indicador de características muda a cada candidato, porém só deve
+  // animar uma vez: na conclusão da execução. As gerações podem animar
+  // quando avançam, pois são atualizadas no máximo quinze vezes.
+  await expect.poll(async()=> (await evidence()).filter(x=>x.selector==='n3-status-feature-values').length).toBe(1);
+  expect((await evidence()).filter(x=>x.selector==='n3-status-feature-values').map(x=>x.state)).toEqual(['complete']);
   // Rerun sem alteração semântica: escrever o mesmo conteúdo e observar
   // o MutationObserver sem criar transições adicionais.
   const before=(await evidence()).length;

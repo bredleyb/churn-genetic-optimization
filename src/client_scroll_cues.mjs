@@ -624,6 +624,8 @@ export default function () {
     if (!state || root.querySelectorAll(".churn-model").length !== 2 ||
         !root.querySelector(".churn-chromosome h3") ||
         root.querySelectorAll(".n3-impact .churn-metric dd").length !== 3) return;
+    const previousState = motion.values.get("panel-state");
+    motion.values.set("panel-state", state);
     // Contadores de alta frequência, bits candidatos e logs permanecem estáticos.
     const selectors = [
       ".n3-status-title", ".n3-status-progress-label", ".n3-status-generations",
@@ -637,6 +639,15 @@ export default function () {
         const value = node.textContent.trim();
         const previous = motion.values.get(key);
         motion.values.set(key, value);
+        if (selector === ".n3-status-feature-values") {
+          // O número de genes do candidato oscila a cada avaliação. Somente
+          // a conclusão de uma execução merece uma transição, mesmo quando
+          // o último candidato e o resultado final têm a mesma contagem.
+          if (enabled && previousState === "running" && state === "complete") {
+            playMotion(node, [{opacity:.68},{opacity:1}], 150, "n3-value");
+          }
+          return;
+        }
         if (enabled && previous !== undefined && previous !== value) {
           playMotion(node, [{opacity:.68},{opacity:1}], 150, "n3-value");
         }
