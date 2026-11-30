@@ -5,8 +5,8 @@ for (const width of [1366,1024,390,320]) {
   test('PR-A01 tooltip informativo com teclado, clique e limites '+width, async({page},info)=>{
     await openClient(page,{width,height:768});
     const trigger=page.getByRole('button',{name:'Informações: Modelo de referência',exact:true});
-    await trigger.scrollIntoViewIfNeeded();
-    await trigger.focus();
+    await trigger.scrollIntoViewIfNeeded({timeout:10000});
+    await trigger.focus({timeout:10000});
     const tip=page.getByRole('tooltip');
     await expect(tip).toBeVisible();
     await expect(tip).toContainText('Probabilidades a partir de 50% indicam previsão de cancelamento.');
@@ -20,9 +20,9 @@ for (const width of [1366,1024,390,320]) {
     await page.keyboard.press('Escape');
     await expect(tip).toBeHidden();
     await expect(trigger).toBeFocused();
-    await trigger.click();
+    await trigger.click({timeout:10000});
     await expect(tip).toBeVisible();
-    await trigger.click();
+    await trigger.click({timeout:10000});
     await expect(tip).toBeHidden();
     await expect(page.locator('.churn-bit[data-n3-tip]')).toHaveCount(0);
     await ensureNoException(page);
@@ -35,9 +35,9 @@ test('PR-A02 toque abre e fecha tooltip informativo',async({browser})=>{
   try {
     await openClient(page,{width:390,height:844});
     const trigger=page.getByRole('button',{name:'Informações: Modelo com seleção genética',exact:true});
-    await trigger.tap();
+    await trigger.tap({timeout:10000});
     await expect(page.getByRole('tooltip')).toBeVisible();
-    await trigger.tap();
+    await trigger.tap({timeout:10000});
     await expect(page.getByRole('tooltip')).toBeHidden();
     await ensureNoException(page);
   } finally { await context.close(); }
@@ -48,8 +48,8 @@ for (const width of [1366,1024,390,320]) {
   test('I711 tooltip resumo: geometria, hover e saída '+width,async({page},info)=>{
     await openClient(page,{width,height:768});
     const trigger=page.getByRole('button',{name:'Informações: Diferenças entre modelos',exact:true});
-    await trigger.scrollIntoViewIfNeeded();
-    await trigger.hover();
+    await trigger.scrollIntoViewIfNeeded({timeout:10000});
+    await trigger.hover({timeout:10000});
     const tip=page.getByRole('tooltip');
     await expect(tip).toBeVisible();
     await expect(tip).toHaveCSS('width',width<390?'256px':'270px');
@@ -73,7 +73,7 @@ for (const width of [1366,1024,390,320]) {
     await page.mouse.move(1,1);
     await expect(tip).toBeHidden();
     await expect(trigger).not.toHaveAttribute('aria-describedby','n3-workspace-tooltip');
-    await trigger.focus();
+    await trigger.focus({timeout:10000});
     await expect(tip).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(tip).toBeHidden();
@@ -88,8 +88,8 @@ test('I711 tooltip fecha quando o alvo sai da área visível',async({page},info)
   await openClient(page,{width:1024,height:768});
   const panel=page.locator('.st-key-dashboard-prediction-tabs').getByRole('tabpanel',{name:'Painel',exact:true});
   const trigger=panel.getByRole('button',{name:'Informações: Modelo de referência',exact:true});
-  await trigger.scrollIntoViewIfNeeded();
-  await trigger.click();
+  await trigger.scrollIntoViewIfNeeded({timeout:10000});
+  await trigger.click({timeout:10000});
   const tip=page.getByRole('tooltip');
   await expect(tip).toBeVisible();
   // Rolar o elemento final pela cadeia de scrollports efetivos, em vez
@@ -100,8 +100,8 @@ test('I711 tooltip fecha quando o alvo sai da área visível',async({page},info)
   await expect(trigger).not.toBeInViewport();
   await expect(tip).toBeHidden();
   await expect(trigger).not.toHaveAttribute('aria-describedby','n3-workspace-tooltip');
-  await trigger.scrollIntoViewIfNeeded();
-  await trigger.click();
+  await trigger.scrollIntoViewIfNeeded({timeout:10000});
+  await trigger.click({timeout:10000});
   await expect(tip).toBeVisible();
   await screenshot(page,info,'I711-tooltip-restaurado');
   await page.locator('.st-key-dashboard-prediction-tabs').getByRole('tab',{name:'Terminal',exact:true}).click();
@@ -154,10 +154,14 @@ for(const size of [{width:1366,height:768},{width:1024,height:768},{width:768,he
     await openClient(page,size);
     const tip=page.getByRole('tooltip');
     const evidence=[];
+    const triggers=page.locator('.n3-info-trigger');
+    await expect(triggers).toHaveCount(4,{timeout:10000});
     for(const item of infoCases){
       const trigger=page.getByRole('button',{name:'Informações: '+item.title,exact:true});
-      await trigger.scrollIntoViewIfNeeded();
-      await trigger.focus();
+      await expect(trigger).toHaveCount(1,{timeout:10000});
+      expect(await trigger.getAttribute('data-n3-tip-body')).toBe(item.paragraphs.join('\n\n'));
+      await trigger.scrollIntoViewIfNeeded({timeout:10000});
+      await trigger.focus({timeout:10000});
       await expect(tip).toBeVisible();
       await expect(tip.locator('strong')).toHaveText(item.title);
       await expect(tip.locator('.n3-tooltip-body p')).toHaveCount(3);

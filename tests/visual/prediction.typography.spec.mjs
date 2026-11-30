@@ -14,7 +14,7 @@ test('PR-A03 fontes monoespaçadas locais e iconografia Carbon',async({page})=>{
   await expect(gene).toHaveCSS('font-weight','400');
   const workspace=page.locator('.st-key-dashboard-workspace');
   await expect(workspace.locator('.n3-status-icon svg')).toHaveCount(1);
-  await expect(workspace.getByRole('button',{name:'Informações: Modelo de referência'}).locator('svg')).toHaveCount(1);
+  await expect(workspace.getByRole('button',{name:'Informações: Modelo de referência'}).locator('svg')).toHaveCount(1,{timeout:10000});
   await workspace.getByRole('tab',{name:'Terminal',exact:true}).click();
   const terminal=page.locator('.n3-terminal-log');
   expect(await terminal.evaluate(el=>getComputedStyle(el).fontFamily)).toContain('Cascadia Mono');

@@ -2222,9 +2222,15 @@ def _render_status(status: str, data: dict | None, *, slot, phase: str = "") -> 
     )
 
 
+def _tooltip_attribute_text(value: str) -> str:
+    # st.markdown interpreta linhas em branco antes de analisar HTML.
+    # Manter atributos em uma linha; o parser HTML decodifica as entidades.
+    return escape(value, quote=True).replace("\r", "&#13;").replace("\n", "&#10;")
+
+
 def _tooltip_attributes(title: str, body: str, *, kind: str = "analytic") -> str:
-    return (f'data-n3-tip="{kind}" data-n3-tip-title="{escape(title, quote=True)}" '
-            f'data-n3-tip-body="{escape(body, quote=True)}"')
+    return (f'data-n3-tip="{kind}" data-n3-tip-title="{_tooltip_attribute_text(title)}" '
+            f'data-n3-tip-body="{_tooltip_attribute_text(body)}"')
 
 
 INFO_TOOLTIPS = {

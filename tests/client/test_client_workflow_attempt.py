@@ -198,3 +198,29 @@ def test_information_tooltips_are_static_and_do_not_repeat_dynamic_results(clien
     actual = get_tips(idle.markup[0] + chrom.markup[0] + impact.markup[0])
     assert actual == expected
     assert all(len(body.split("\n\n")) == 3 for body in actual.values())
+    for slot in (idle, complete, chrom, impact):
+        buttons = re.findall(r'<button type="button" class="n3-info-trigger".*?</button>',
+                             slot.markup[0], flags=re.S)
+        assert len(buttons) in (1, 2)
+        assert all("\n" not in button and "\r" not in button for button in buttons)
+        assert all("&#10;&#10;" in button for button in buttons)
+
+
+def test_tooltip_attribute_encoding_survives_html_round_trip(client_app):
+    from html.parser import HTMLParser
+
+    app, _ = client_app
+    title = 'Título "A" & B'
+    body = "Primeiro <parágrafo>\n\nSegundo & terceiro\r\nÚltimo"
+    markup = '<button ' + app._tooltip_attributes(title, body, kind="info") + '></button>'
+    assert "\n" not in markup and "\r" not in markup
+
+    class Parser(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            self.attrs = dict(attrs)
+
+    parser = Parser()
+    parser.feed(markup)
+    assert parser.attrs["data-n3-tip-title"] == title
+    assert parser.attrs["data-n3-tip-body"] == body
+
