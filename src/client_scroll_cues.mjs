@@ -395,8 +395,10 @@ export default function () {
   tip.setAttribute("role", "tooltip");
   tip.hidden = true;
   const tipTitle = document.createElement("strong");
-  const tipBody = document.createElement("p");
+  const tipBody = document.createElement("div");
+  tipBody.className = "n3-tooltip-body";
   tip.append(tipTitle, tipBody);
+  let renderedBody = null, renderedKind = null;
   document.body.append(tip);
   let tipAnchor = null, tipTimer = 0, tipPinned = false, tipMode = "";
   // O Chromium calcula interseções considerando o containing block real,
@@ -432,7 +434,16 @@ export default function () {
     const title = tipAnchor.dataset.n3TipTitle || "", body = tipAnchor.dataset.n3TipBody || "";
     // Evitar mutation loop ao reposicionar durante os reruns.
     if (tipTitle.textContent !== title) tipTitle.textContent = title;
-    if (tipBody.textContent !== body) tipBody.textContent = body;
+    if (renderedBody !== body || renderedKind !== tip.dataset.kind) {
+      const paragraphs = tip.dataset.kind === "info" ? body.split("\n\n") : [body];
+      tipBody.replaceChildren(...paragraphs.map(text => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        return p;
+      }));
+      renderedBody = body;
+      renderedKind = tip.dataset.kind;
+    }
   };
   const placeTip = () => {
     if (!tipAnchor) return;

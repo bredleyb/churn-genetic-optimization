@@ -966,15 +966,16 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 .n3-info-trigger:focus-visible,.churn-bit[data-n3-tip]:focus-visible {outline:2px solid #79A9F5;outline-offset:1px;}
 .n3-tooltip {position:fixed;z-index:10000;box-sizing:border-box;width:220px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;background:#202124;color:#D8D8D8;border:1px solid #383A3E;border-radius:5px;padding:7px 11px;font:12px/16px var(--n3-font-ui,"Segoe UI",sans-serif);box-shadow:0 4px 12px #0008;overflow-wrap:anywhere;user-select:text;}
 .n3-tooltip[hidden] {display:none!important;}
-.n3-tooltip[data-kind="info"] {width:256px;padding:10px 12px;}
+/* I8.4 — insets Figma de 12 × 10 px, incluindo o contorno de 1 px. */
+.n3-tooltip[data-kind="info"] {width:308px;padding:9px 11px;}
 .n3-tooltip strong {display:block;color:#F5F5F5;font-size:13px;line-height:18px;font-weight:600;margin-bottom:2px;}
 .n3-tooltip[data-kind="info"] strong {font-size:14px;margin-bottom:4px;}
-.n3-tooltip[data-kind="info"][data-variant="summary"] {
-  width:270px;max-width:min(308px,calc(100vw - 16px));padding:9px 11px;
-}
-.n3-tooltip[data-kind="info"][data-variant="summary"] strong {line-height:18px;margin-bottom:4px;}
-.n3-tooltip[data-kind="info"][data-variant="summary"] p {font-size:12px;line-height:16px;}
+.n3-tooltip[data-kind="info"][data-variant="summary"] {width:270px;}
 .n3-tooltip p {font:inherit;margin:0;white-space:pre-line;}
+.n3-tooltip[data-kind="info"] p + p {margin-top:16px;}
+@media(max-width:389px) {
+  .n3-tooltip[data-kind="info"],.n3-tooltip[data-kind="info"][data-variant="summary"] {width:256px;}
+}
 .churn-bit:not([data-n3-tip]) {cursor:default;}
 .churn-bit[data-n3-tip] {cursor:help;}
 .n3-chart-hit {fill:transparent;pointer-events:all;}
@@ -2226,7 +2227,44 @@ def _tooltip_attributes(title: str, body: str, *, kind: str = "analytic") -> str
             f'data-n3-tip-body="{escape(body, quote=True)}"')
 
 
-def _info_tooltip(title: str, body: str) -> str:
+INFO_TOOLTIPS = {
+    "reference": (
+        "Modelo de referência",
+        (
+            "Regressão logística treinada com todas as 19 características disponíveis.\n\n"
+            "Serve como referência para avaliar o desempenho do modelo com seleção genética.\n\n"
+            "Probabilidades a partir de 50% indicam previsão de cancelamento."
+        ),
+    ),
+    "genetic": (
+        "Modelo com seleção genética",
+        (
+            "Regressão logística treinada com as características selecionadas pelo algoritmo genético.\n\n"
+            "Busca equilibrar desempenho preditivo e redução da quantidade de características utilizadas.\n\n"
+            "Probabilidades a partir de 50% indicam previsão de cancelamento."
+        ),
+    ),
+    "chromosome": (
+        "Cromossomos",
+        (
+            "Cada cromossomo representa uma combinação de características candidatas ao treinamento do modelo.\n\n"
+            "Cada um dos 19 genes indica inclusão (1) ou exclusão (0). Travessões indicam que ainda não há candidato disponível.\n\n"
+            "Durante a busca, são exibidos os candidatos em avaliação. Ao final, permanece aquele com o maior fitness encontrado."
+        ),
+    ),
+    "differences": (
+        "Diferenças entre modelos",
+        (
+            "Compara o desempenho dos dois modelos no mesmo conjunto de teste, subtraindo os resultados da referência dos resultados da seleção genética.\n\n"
+            "F1-score: equilíbrio entre precisão e recall.\nRecall: proporção dos cancelamentos corretamente identificados.\nFalsos negativos: cancelamentos que o modelo deixou de identificar.\n\n"
+            "Valores maiores de F1-score e recall e menores de falsos negativos são desejáveis."
+        ),
+    ),
+}
+
+
+def _info_tooltip(key: str) -> str:
+    title, body = INFO_TOOLTIPS[key]
     return (f'<button type="button" class="n3-info-trigger" '
             f'aria-label="{escape("Informações: " + title, quote=True)}" '
             f'{_tooltip_attributes(title, body, kind="info")}>'
@@ -2236,11 +2274,10 @@ def _info_tooltip(title: str, body: str) -> str:
 def _render_prediction_comparison(run: dict | None, status: str, *, slot) -> None:
     """Usa probabilidade de churn e classe real, sem reaproveitar previsões antigas."""
     ready = run is not None and status == "complete"
-    count = run["summary"]["genetic_count"] if ready else None
     unavailable = {"stale": "Desatualizada", "invalid": "Indisponível",
                    "error": "Indisponível"}.get(status, "—")
 
-    def result(model: str, details: str, entry: dict | None) -> str:
+    def result(model: str, tip_key: str, entry: dict | None) -> str:
         probability, outcome, semantic = probability_values(entry)
         if probability is None:
             value = escape(unavailable)
@@ -2254,12 +2291,7 @@ def _render_prediction_comparison(run: dict | None, status: str, *, slot) -> Non
             accessible = f"Probabilidade de cancelamento: {probability:.2f}%".replace(".", ",")
         return (f'<div class="churn-model" aria-label="{escape(model)}">'
                 f'<div class="churn-model-name">{escape(model)}'
-                + _info_tooltip(model, (
-                    "Regressão logística com as 19 características originais."
-                    if model == "Referência" else
-                    "Regressão logística com as características escolhidas pela busca genética."
-                ) + f" {details}. O valor exibido é a probabilidade de cancelamento. Limiar: 50%; a classe é retornada pelo estimador."
-                    + (f" Classe prevista: {outcome}." if outcome else ""))
+                + _info_tooltip(tip_key)
                 + '</div>'
                 f'<div class="churn-prediction-value {value_class}" aria-label="{escape(accessible + (f" · Classe: {outcome}" if outcome else ""), quote=True)}">{value}</div>'
                 '<div class="churn-outcome">Probabilidade de cancelamento</div>'
@@ -2278,8 +2310,8 @@ def _render_prediction_comparison(run: dict | None, status: str, *, slot) -> Non
     predictions = run["predictions"] if ready else {}
     markup = ('<section class="churn-comparison" aria-label="Comparação dos modelos">'
               f'{alert}<div class="churn-models">'
-              + result("Referência", "19 características", predictions.get("baseline"))
-              + result("Seleção genética", f"{count}/19 características" if count is not None else "Aguardando seleção", predictions.get("genetico"))
+              + result("Referência", "reference", predictions.get("baseline"))
+              + result("Seleção genética", "genetic", predictions.get("genetico"))
               + '</div></section>')
     slot.markdown(markup, unsafe_allow_html=True)
 
@@ -2387,7 +2419,7 @@ def _render_chromosome(chromosome: tuple[int, ...] | None, status: str, *, slot,
     count = "—" if chromosome is None else str(sum(chromosome))
     markup = (f'<section class="churn-chromosome" aria-label="Cromossomo de 19 características · {count} / 19 incluídas">'
               f'<div class="churn-section-top"><h3>{escape(title)}</h3>'
-              + _info_tooltip("Subconjunto", "Cada gene representa uma característica (1 = incluída; 0 = excluída). A grade mostra o candidato em avaliação e, ao final, o melhor encontrado por fitness: F1 médio em validação cruzada menos a penalização por quantidade de características. A busca não garante o ótimo global. — indica ausência de candidato.")
+              + _info_tooltip("chromosome")
               + '</div>'
               + _historical_note(historical)
               + f'<div class="churn-bits"><div class="churn-gene-row">{"".join(bits[:10])}</div>'
@@ -2468,7 +2500,7 @@ def _render_impact(run: dict | None, *, slot, historical: bool = False) -> None:
     title = "Diferenças entre modelos"
     slot.markdown(
         f'<section class="n3-impact" aria-label="{title}"><div class="churn-section-top"><h3>{title}</h3>'
-        + _info_tooltip("Impacto da seleção", "No conjunto de teste, Δ = genético − referência.\nF1-score e recall (p.p.): quedas indicam perda de desempenho.\nFalsos negativos: aumento indica mais cancelamentos não identificados.")
+        + _info_tooltip("differences")
         + '</div>'
         + _historical_note(historical)
         + f'<dl class="churn-metrics">{"".join(rows)}</dl>'

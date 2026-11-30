@@ -22,7 +22,7 @@ O último comando gera o ZIP local com relatório JSON, HTML, capturas e configu
 | Previsão | CL-B e PR-G: P1 e P2 com CSV real, status, probabilidades, gráfico, genes, impacto e separação dos cartões |
 | Abas | PR-N e PR-T: navegação, métricas, histórico, log e download UTF-8 |
 | Hierarquia histórica | I8.3: títulos canônicos, nota secundária de 12 px, ausência de colisões com legenda, genes e métricas; recuperação do snapshot e testes em desktop, notebook e telas estreitas |
-| Acessibilidade | PR-A e PR-R: fontes, ícones, foco, teclado, toque, tooltips, limites e redimensionamento |
+| Acessibilidade | PR-A, PR-R e I8.4: fontes, ícones, foco, teclado, toque, tooltips informativos com três parágrafos, dimensões responsivas e limites da viewport |
 
 ## Demonstração
 

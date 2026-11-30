@@ -168,3 +168,33 @@ def test_metrics_history_preserves_canonical_heading_support_and_values(client_a
     assert note not in complete.markup[0]
     assert historical.markup[0].count(note) == 1
     assert historical.markup[0].replace(note, "") == complete.markup[0]
+
+
+def test_information_tooltips_are_static_and_do_not_repeat_dynamic_results(client_app):
+    import re
+    from html import unescape
+
+    app, ui = client_app
+    expected = {
+      "Modelo de referência": "Regressão logística treinada com todas as 19 características disponíveis.\n\nServe como referência para avaliar o desempenho do modelo com seleção genética.\n\nProbabilidades a partir de 50% indicam previsão de cancelamento.",
+      "Modelo com seleção genética": "Regressão logística treinada com as características selecionadas pelo algoritmo genético.\n\nBusca equilibrar desempenho preditivo e redução da quantidade de características utilizadas.\n\nProbabilidades a partir de 50% indicam previsão de cancelamento.",
+      "Cromossomos": "Cada cromossomo representa uma combinação de características candidatas ao treinamento do modelo.\n\nCada um dos 19 genes indica inclusão (1) ou exclusão (0). Travessões indicam que ainda não há candidato disponível.\n\nDurante a busca, são exibidos os candidatos em avaliação. Ao final, permanece aquele com o maior fitness encontrado.",
+      "Diferenças entre modelos": "Compara o desempenho dos dois modelos no mesmo conjunto de teste, subtraindo os resultados da referência dos resultados da seleção genética.\n\nF1-score: equilíbrio entre precisão e recall.\nRecall: proporção dos cancelamentos corretamente identificados.\nFalsos negativos: cancelamentos que o modelo deixou de identificar.\n\nValores maiores de F1-score e recall e menores de falsos negativos são desejáveis."
+    }
+    def get_tips(markup):
+        return {unescape(title): unescape(body) for title, body in re.findall(
+            r'data-n3-tip="info" data-n3-tip-title="([^"]*)" data-n3-tip-body="([^"]*)"', markup)}
+
+    idle, complete = ui.empty(), ui.empty()
+    app._render_prediction_comparison(None, "idle", slot=idle)
+    run = {"predictions": {"baseline": {"probabilidade_cancelamento": .82, "classe": 1},
+                           "genetico": {"probabilidade_cancelamento": .76, "classe": 1}},
+           "summary": {"genetic_count": 9}}
+    app._render_prediction_comparison(run, "complete", slot=complete)
+    assert get_tips(idle.markup[0]) == get_tips(complete.markup[0])
+    chrom, impact = ui.empty(), ui.empty()
+    app._render_chromosome(None, "idle", slot=chrom)
+    app._render_impact(None, slot=impact)
+    actual = get_tips(idle.markup[0] + chrom.markup[0] + impact.markup[0])
+    assert actual == expected
+    assert all(len(body.split("\n\n")) == 3 for body in actual.values())
