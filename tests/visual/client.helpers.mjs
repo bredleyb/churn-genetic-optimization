@@ -24,6 +24,7 @@ export const fieldGroup = (page,name) =>
 export async function openClient(page,viewport) {
   await page.setViewportSize(viewport);
   await page.goto('/',{waitUntil:'domcontentloaded'});
+  await expect(page.locator('#n3-startup')).toBeHidden({timeout:30000});
   await expect(page.getByRole('heading',{name:'Cliente',exact:true})).toBeVisible({timeout:30000});
   await expect(action(page)).toBeVisible();
   // Título e botão aparecem antes da hidratação/CSS do Streamlit. Aguardar

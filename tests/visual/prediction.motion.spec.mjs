@@ -9,8 +9,14 @@ test('I85-M scanner e transições reais, rerun e movimento reduzido',async({pag
     Element.prototype.animate=function(frames,options){
       const a=original.call(this,frames,options);
       if(this.closest('.st-key-dashboard-prediction-panel')){
-        window.n3MotionEvidence.push({selector:this.getAttribute('class'),text:this.textContent,
-          state:this.closest('.st-key-dashboard-prediction-panel')?.querySelector('.n3-status')?.dataset.n3Status,frames,options});
+        const event={selector:this.getAttribute('class'),text:this.textContent,
+          state:this.closest('.st-key-dashboard-prediction-panel')?.querySelector('.n3-status')?.dataset.n3Status,
+          generation:Number(this.closest('.st-key-dashboard-prediction-panel')?.querySelector('.n3-status-segments')?.getAttribute('aria-valuenow')),
+          chartCount:Number(this.closest('.st-key-dashboard-prediction-panel')?.querySelector('.churn-chart-svg')?.dataset.n3GenerationCount),
+          slot:this.parentElement?.classList.contains('n3-status-segments')?[...this.parentElement.children].indexOf(this)+1:null,
+          frames,options};
+        window.n3MotionEvidence.push(event);
+        queueMicrotask(()=>{event.id=a.id;event.startTime=a.startTime;});
       }
       return a;
     };
@@ -45,6 +51,33 @@ test('I85-M scanner e transições reais, rerun e movimento reduzido',async({pag
   // animar uma vez: na conclusão da execução. As gerações podem animar
   // quando avançam, pois são atualizadas no máximo quinze vezes.
   await expect.poll(async()=> (await evidence()).filter(x=>x.selector==='n3-status-feature-values').length).toBe(1);
+  const generations=(await evidence()).filter(x=>x.selector==='n3-status-generations');
+  expect(generations.length).toBeGreaterThan(0);
+  expect(generations.length).toBeLessThanOrEqual(15);
+  for(const event of generations){
+    expect(event.generation).toBe(event.chartCount);
+    expect(event.options.duration).toBe(240);
+  }
+  const slots=(await evidence()).filter(x=>x.selector==='is-done');
+  const curves=(await evidence()).filter(x=>x.selector?.includes('churn-chart-line'));
+  expect(slots.length).toBeGreaterThan(0);
+  expect(slots.length).toBeLessThanOrEqual(15);
+  expect(curves.length).toBeGreaterThan(0);
+  expect(new Set(slots.map(event=>event.slot)).size).toBe(slots.length);
+  for(const event of [...slots,...curves]){
+    expect(event.generation).toBe(event.chartCount);
+    expect(event.options.duration).toBe(240);
+  }
+  for(const generation of generations){
+    const batch=(await evidence()).filter(x=>x.generation===generation.generation&&
+      ['n3-generation-slot','n3-generation-number','n3-generation-curve','n3-generation-point'].includes(x.id));
+    expect(batch.filter(x=>x.id==='n3-generation-number')).toHaveLength(1);
+    expect(batch.filter(x=>x.id==='n3-generation-slot').length).toBeGreaterThan(0);
+    expect(batch.filter(x=>x.id===(generation.generation===1?'n3-generation-point':'n3-generation-curve'))).toHaveLength(2);
+    expect(typeof generation.startTime).toBe('number');
+    expect(batch.every(x=>x.startTime===generation.startTime)).toBe(true);
+  }
+  expect(generations.at(-1).generation).toBe(15);
   expect((await evidence()).filter(x=>x.selector==='n3-status-feature-values').map(x=>x.state)).toEqual(['complete']);
   // Rerun sem alteração semântica: escrever o mesmo conteúdo e observar
   // o MutationObserver sem criar transições adicionais.

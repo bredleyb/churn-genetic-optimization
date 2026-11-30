@@ -577,7 +577,7 @@ export default function () {
     scanAnimation?.cancel();
     scan = null; scanAnimation = null;
   };
-  const playMotion = (element, frames, duration, id) => {
+  const playMotion = (element, frames, duration, id, startTime = null) => {
     if (!element.animate) return;
     // Uma alteração mais recente substitui a transição do mesmo elemento.
     for (const animation of motionAnimations) {
@@ -587,9 +587,52 @@ export default function () {
     }
     const animation = element.animate(frames, {duration, easing:motionEase});
     animation.id = id;
+    if (startTime !== null) animation.startTime = startTime;
     motionAnimations.add(animation);
     animation.finished.then(() => motionAnimations.delete(animation),
       () => motionAnimations.delete(animation));
+  };
+  // Status e gráfico chegam em mensagens distintas do Streamlit. Só
+  // coreografar pares reais, preservando os segmentos já observados.
+  const syncGenerationMotion = (root, state, enabled) => {
+    const progress = root.querySelector(".n3-status-segments");
+    const chart = root.querySelector(".churn-chart-svg");
+    if (!progress || !chart) return;
+    const count = Number(progress.getAttribute("aria-valuenow"));
+    const chartCount = Number(chart.dataset.n3GenerationCount);
+    const points = Array.from(chart.querySelectorAll(".n3-chart-point"));
+    if (!Number.isInteger(count) || count < 0 || count !== chartCount || count !== points.length) return;
+    const previous = motion.values.get("generation-pair");
+    motion.values.set("generation-pair", {count,state});
+    if (!enabled || !previous || count <= previous.count ||
+        (state !== "running" && !(state === "complete" && previous.state === "running"))) return;
+    const startTime = document.timeline.currentTime;
+    const animate = (element,frames,id) => {
+      if (element) playMotion(element,frames,240,id,startTime);
+    };
+    const oldCount = previous.count;
+    const segments = Array.from(progress.querySelectorAll("span"));
+    for (const segment of segments.slice(oldCount,count)) {
+      if (segment.classList.contains("is-done")) {
+        animate(segment,[{backgroundColor:"var(--n3-line)"},{backgroundColor:"var(--n3-text)"}],"n3-generation-slot");
+      }
+    }
+    animate(root.querySelector(".n3-status-generations"),[{opacity:.68},{opacity:1}],"n3-generation-number");
+    if (count === 1) {
+      for (const circle of points[0].querySelectorAll("circle")) {
+        animate(circle,[{opacity:0},{opacity:1}],"n3-generation-point");
+      }
+    } else {
+      // A referência view-box usa as coordenadas reais do SVG. O recorte
+      // acompanha só a extensão nova, inclusive para a linha tracejada.
+      const x = index => Number(points[index].querySelector("circle")?.getAttribute("cx"));
+      const from = oldCount ? x(oldCount-1) : 0, to = x(count-1);
+      if (!Number.isFinite(from) || !Number.isFinite(to)) return;
+      const clip = value => "inset(-20px " + (1000-value-3) + "px -20px -20px) view-box";
+      for (const line of chart.querySelectorAll(".churn-chart-line")) {
+        animate(line,[{clipPath:clip(from)},{clipPath:clip(to)}],"n3-generation-curve");
+      }
+    }
   };
   const syncPanelMotion = () => {
     const root = document.querySelector(".st-key-dashboard-prediction-panel");
@@ -627,8 +670,9 @@ export default function () {
     const previousState = motion.values.get("panel-state");
     motion.values.set("panel-state", state);
     // Contadores de alta frequência, bits candidatos e logs permanecem estáticos.
+    syncGenerationMotion(root, state, enabled);
     const selectors = [
-      ".n3-status-title", ".n3-status-progress-label", ".n3-status-generations",
+      ".n3-status-title", ".n3-status-progress-label",
       ".n3-status-feature-values", ".churn-prediction-value", ".churn-state",
       ".churn-chromosome h3", ".n3-impact .churn-metric dd", ".n3-history-note",
     ];
@@ -679,9 +723,68 @@ export default function () {
   }, {signal:abort.signal});
   document.addEventListener("visibilitychange",()=>queueBind(),{signal:abort.signal});
 
+  // A abertura pertence ao documento, não a cada rerun. As fontes e os
+  // controles reais devem estar prontos antes de liberar a interface.
+  const startupKey = Symbol.for("n3.startup");
+  const startup = window[startupKey] ??= {started:false};
+  const syncStartup = () => {
+    const html = document.documentElement;
+    if (html.dataset.n3Startup === "ready" || startup.started) return;
+    const overlay = document.getElementById("n3-startup");
+    const shell = document.querySelector(".st-key-dashboard-shell");
+    if (!overlay || !shell) return;
+    const ready = () => { html.dataset.n3Startup = "ready"; };
+    if (document.querySelector('[data-testid="stException"]') ||
+        getComputedStyle(overlay).visibility === "hidden") { ready(); return; }
+    const tenure = shell.querySelector(".st-key-dashboard-tenure-control");
+    const tenureInput = tenure && Array.from(tenure.querySelectorAll("*")).some(node =>
+      node.matches?.(".n3-tenure-field input") ||
+      node.shadowRoot?.querySelector(".n3-tenure-field input"));
+    const required = [
+      ".churn-panel-heading", '.st-key-dashboard-client-footer [data-testid="stButton"] button',
+      'input[aria-label="Cobrança mensal"]', ".churn-workspace-heading", ".n3-status",
+      ".churn-comparison", ".churn-chart", ".churn-chromosome", ".n3-impact", ".churn-console-lines",
+    ];
+    if (!tenureInput || required.some(selector => !shell.querySelector(selector)?.getClientRects().length)) return;
+    startup.started = true;
+    // Limite de segurança para fontes indisponíveis. A folha de estilo
+    // tem um fallback independente se o componente JS nem chegar a montar.
+    let fontTimeout;
+    const fonts = document.fonts ? Promise.allSettled([
+      document.fonts.load('400 14px "Familjen Grotesk"'),
+      document.fonts.load('400 11px "IBM Plex Mono"'),
+      document.fonts.load('400 13px "Cascadia Mono"'),
+      document.fonts.ready,
+    ]) : Promise.resolve();
+    Promise.race([fonts,new Promise(resolve => { fontTimeout = setTimeout(resolve,8000); })])
+      .then(() => {
+        clearTimeout(fontTimeout);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (html.dataset.n3Startup === "ready") return;
+          const liveOverlay = document.getElementById("n3-startup");
+          if (!liveOverlay || getComputedStyle(liveOverlay).visibility === "hidden" ||
+              reduceMotion.matches || document.querySelector('[data-testid="stException"]')) {
+            ready(); return;
+          }
+          const liveShell = document.querySelector(".st-key-dashboard-shell");
+          const wasInert = liveShell?.inert;
+          if (liveShell) liveShell.inert = true;
+          html.dataset.n3Startup = "revealing";
+          const finish = () => {
+            ready();
+            if (liveShell && !wasInert) liveShell.inert = false;
+          };
+          // A tela bloqueia inclusive o teclado durante a saída.
+          // O timer encerra mesmo se transitionend não for emitido.
+          setTimeout(finish,240);
+        }));
+      });
+  };
+
   const bind = () => {
     locatorFrame = 0;
     if (abort.signal.aborted) return;
+    syncStartup();
     syncPredictionButton();
     syncPredictionTab();
     syncPanelMotion();

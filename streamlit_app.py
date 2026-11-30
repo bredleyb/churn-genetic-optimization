@@ -1903,7 +1903,59 @@ body:has([data-testid="stSelectboxVirtualDropdown"])
 .st-key-dashboard-monitor-section .churn-console-lines {
   border:1px solid var(--n3-line);padding:8px 9px;
 }
+/* I8.5-M-R2: abertura montada junto à primeira folha de estilo, fora da grade. */
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] >
+:is([data-testid="stElementContainer"],[data-testid="stLayoutWrapper"]):has(#n3-startup) {
+  display:block!important;position:fixed!important;inset:0!important;width:100%!important;
+  height:0!important;min-height:0!important;overflow:visible!important;z-index:12000;pointer-events:none;
+}
+#n3-startup {position:fixed;inset:0;z-index:12000;display:grid;place-items:center;
+  background:#000;color:var(--n3-text);pointer-events:auto;opacity:1;visibility:visible;
+  font-family:var(--n3-font-ui);text-align:center;
+  animation:n3-startup-failsafe-overlay 12s step-end forwards;}
+#n3-startup .n3-startup-content {width:min(300px,calc(100vw - 48px));display:flex;
+  flex-direction:column;align-items:center;gap:12px;}
+#n3-startup svg {display:block;width:56px;height:56px;}
+#n3-startup .n3-startup-scan {animation:n3-startup-scan 1200ms ease-in-out infinite alternate;}
+#n3-startup strong {font:600 20px/26px var(--n3-font-ui);color:var(--n3-text);}
+#n3-startup .n3-startup-note {font:400 13px/18px var(--n3-font-ui);color:var(--n3-muted);}
+html:not([data-n3-startup]) .st-key-dashboard-shell {
+  visibility:hidden;pointer-events:none;
+  animation:n3-startup-failsafe-shell 12s step-end forwards;
+}
+html[data-n3-startup="revealing"] #n3-startup {
+  animation:none;opacity:0;transition:opacity 240ms cubic-bezier(.2,0,.38,.9);
+}
+html[data-n3-startup="revealing"] .st-key-dashboard-shell {pointer-events:none;}
+html[data-n3-startup="ready"] #n3-startup,
+html:has([data-testid="stException"]) #n3-startup {
+  animation:none;visibility:hidden;opacity:0;pointer-events:none;
+}
+html:has([data-testid="stException"]) .st-key-dashboard-shell {
+  animation:none;visibility:visible;pointer-events:auto;
+}
+html[data-n3-startup="ready"] #n3-startup .n3-startup-scan,
+html:has([data-testid="stException"]) #n3-startup .n3-startup-scan {animation:none;}
+@keyframes n3-startup-scan {from {transform:translateY(-10px);} to {transform:translateY(10px);}}
+@keyframes n3-startup-failsafe-overlay {to {visibility:hidden;pointer-events:none;opacity:0;}}
+@keyframes n3-startup-failsafe-shell {to {visibility:visible;pointer-events:auto;}}
+@media(prefers-reduced-motion:reduce) {
+  #n3-startup .n3-startup-scan {animation:none;}
+  html[data-n3-startup="revealing"] #n3-startup {transition:none;}
+}
+/* A primeira geração tem dois valores reais e ainda não tem segmento. */
+.churn-chart-svg[data-n3-generation-count="1"] .n3-chart-point circle {visibility:visible;}
 </style>
+<div id="n3-startup" role="status" aria-live="polite">
+  <div class="n3-startup-content">
+    <svg viewBox="0 0 42 42" aria-hidden="true" focusable="false">
+      <path d="M1 12V6Q1 1 6 1H12 M30 1H36Q41 1 41 6V12 M41 30V36Q41 41 36 41H30 M12 41H6Q1 41 1 36V30" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <rect class="n3-startup-scan" x="9" y="20" width="24" height="2" rx="1" fill="currentColor"/>
+    </svg>
+    <strong>Previsão de cancelamento</strong>
+    <span class="n3-startup-note">Preparando a aplicação…</span>
+  </div>
+</div>
 """,
     unsafe_allow_html=True,
 )
@@ -2498,7 +2550,7 @@ def _history_chart(history: list[dict], *, slot, historical: bool = False) -> No
         '<div class="churn-chart-plot"><div class="churn-chart-axis-y">' + labels +
         '</div><div class="churn-chart-plot-main">'
         '<svg class="churn-chart-svg" viewBox="0 0 1000 240" preserveAspectRatio="none" '
-        f'role="group" aria-label="{len(series)} gerações observadas">'
+        f'role="group" aria-label="{len(series)} gerações observadas" data-n3-generation-count="{len(series)}">'
         f'<g class="churn-chart-grid">{grid}</g>{lines}{"".join(markers)}</svg>'
         f'<div class="churn-chart-axis-x">{x_labels}</div>'
         '</div></div></section>'

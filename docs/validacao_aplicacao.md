@@ -21,6 +21,7 @@ O último comando gera o ZIP local com relatório JSON, HTML, capturas e configu
 | Cliente | CL-F, CL-L, CL-P, CL-S e CL-V: campos, dependências, perfis, layout, rolagem e feedback |
 | Previsão | CL-B e PR-G: P1 e P2 com CSV real, status, probabilidades, gráfico, genes, impacto e separação dos cartões |
 | Abas | PR-N e PR-T: navegação, métricas, histórico, log e download UTF-8 |
+| Abertura e coreografia | I8.5-M-R2: bloqueio inicial com liberação após hidratação/fontes (fallback), sem repetir em reruns; segmentos e curvas sincronizados por geração real, sem alterar pontos nem estilo tracejado; movimento reduzido |
 | Motion do Painel | I8.5-M: scanner apenas durante execução, transição curta por mudança de texto/resultado, sem repetição por rerun idêntico e respeito a prefers-reduced-motion; Carbon Productive Motion: https://www.carbondesignsystem.com/building-blocks/foundations/motion/overview |
 | Tooltips analíticos | I8.5: valores do snapshot, inclusão/exclusão, medições de geração com precisão registrada, estrutura de rótulos/valores e limites da viewport |
 | Hierarquia histórica | I8.3: títulos canônicos, nota secundária de 12 px, ausência de colisões com legenda, genes e métricas; recuperação do snapshot e testes em desktop, notebook e telas estreitas |
